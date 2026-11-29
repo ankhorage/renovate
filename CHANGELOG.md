@@ -1,5 +1,11 @@
 # @ankhorage/renovate
 
+## 0.3.15
+
+### Patch Changes
+
+- 4bbe360: Update the Devtools bootstrap workflow digest in the same Renovate pull request as the installed caller.
+
 ## 0.3.14
 
 ### Patch Changes

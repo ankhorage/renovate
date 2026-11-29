@@ -1,9 +1,13 @@
 {
   "packageName": "@ankhorage/renovate",
   "packageId": "@ankhorage/renovate",
-  "description": "Ankhorage dependency update policy and automation powered by Renovate.",
-  "collaborators": null,
-  "donation": null,
+  "description": "Publishes the canonical Renovate dependency-update presets and synchronization workflow used by Ankhorage repositories.",
+  "purpose": "Centralize dependency-update ownership, grouping, safety exceptions, and rollout behavior so standalone repositories receive consistent automated updates.",
+  "productDocumentation": null,
+  "collaborators": true,
+  "donation": {
+    "account": "ankhorage"
+  },
   "badges": [
     {
       "id": "license",
@@ -14,7 +18,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v0.3.14",
+      "value": "v0.3.15",
       "color": "cb3837"
     },
     {
@@ -62,7 +66,7 @@
   ],
   "usage": {
     "packageName": "@ankhorage/renovate",
-    "command": "ankh renovate --help"
+    "command": null
   },
   "usageEntries": [],
   "exampleCount": 0,
@@ -251,7 +255,7 @@
       "security": [],
       "sourceLocation": {
         "filePath": "src/package-release-rollout.test.ts",
-        "line": 142,
+        "line": 144,
         "column": 1
       }
     },
@@ -686,12 +690,6 @@
       },
       {
         "fromSymbol": "src/devtools-owner.test.ts",
-        "toSymbol": "describe",
-        "callExpression": "describe",
-        "sourcePath": "src/devtools-owner.test.ts"
-      },
-      {
-        "fromSymbol": "src/devtools-owner.test.ts",
         "toSymbol": "test",
         "callExpression": "test",
         "sourcePath": "src/devtools-owner.test.ts"
@@ -704,14 +702,20 @@
       },
       {
         "fromSymbol": "src/devtools-owner.test.ts",
+        "toSymbol": "dependency",
+        "callExpression": "dependency",
+        "sourcePath": "src/devtools-owner.test.ts"
+      },
+      {
+        "fromSymbol": "src/devtools-owner.test.ts",
         "toSymbol": "resolveRules",
         "callExpression": "resolveRules",
         "sourcePath": "src/devtools-owner.test.ts"
       },
       {
         "fromSymbol": "src/devtools-owner.test.ts",
-        "toSymbol": "dependency",
-        "callExpression": "dependency",
+        "toSymbol": "describe",
+        "callExpression": "describe",
         "sourcePath": "src/devtools-owner.test.ts"
       },
       {
