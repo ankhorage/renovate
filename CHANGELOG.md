@@ -1,5 +1,11 @@
 # @ankhorage/renovate
 
+## 0.3.16
+
+### Patch Changes
+
+- 56a5c4d: Allow the three exact Devtools-managed TypeScript target configuration paths during trusted Renovate synchronization.
+
 ## 0.3.15
 
 ### Patch Changes
