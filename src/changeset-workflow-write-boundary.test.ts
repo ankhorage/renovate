@@ -9,30 +9,35 @@ const workflow = readFileSync(
 const [prepareJob = '', afterPrepare = ''] = workflow.split('\n  commit:');
 const [commitJob = ''] = afterPrepare.split('\n  merge:');
 
+const expectedManagedPaths = [
+  '.github/workflows/ci.yml',
+  '.github/workflows/release.yml',
+  '.github/workflows/renovate.yml',
+  '.github/scripts/ci-impact.ts',
+  '.agents/.devtools-manifest.json',
+  '.gitignore',
+  '.prettierignore',
+  '.prettierrc.js',
+  '.vscode/extensions.json',
+  '.vscode/launch.json',
+  '.vscode/settings.json',
+  'AGENTS.md',
+  'bun.lock',
+  'eslint.config.mjs',
+  'eslint.examples.config.mjs',
+  'eslint.local.config.mjs',
+  'knip.config.ts',
+  'package.json',
+  'prettier.local.config.js',
+  'renovate.json5',
+  'tsconfig.base.json',
+  'tsconfig.native.json',
+  'tsconfig.web.json',
+] as const;
+
 describe('trusted Renovate write boundary', () => {
   test('limits derived writes to the Devtools-managed inventory', () => {
-    for (const path of [
-      '.github/workflows/ci.yml',
-      '.github/workflows/release.yml',
-      '.github/workflows/renovate.yml',
-      '.github/scripts/ci-impact.ts',
-      '.agents/.devtools-manifest.json',
-      '.gitignore',
-      '.prettierignore',
-      '.prettierrc.js',
-      '.vscode/extensions.json',
-      '.vscode/launch.json',
-      '.vscode/settings.json',
-      'AGENTS.md',
-      'bun.lock',
-      'eslint.config.mjs',
-      'eslint.examples.config.mjs',
-      'eslint.local.config.mjs',
-      'knip.config.ts',
-      'package.json',
-      'prettier.local.config.js',
-      'renovate.json5',
-    ]) {
+    for (const path of expectedManagedPaths) {
       expect(workflow).toContain(`    ${path}\n`);
     }
     expect(workflow).not.toContain("'.github/workflows/studio-acceptance.yml'");
