@@ -32,6 +32,9 @@ env:
     package.json
     prettier.local.config.js
     renovate.json5
+    tsconfig.base.json
+    tsconfig.native.json
+    tsconfig.web.json
   ANKHORAGE_RENOVATE_CONSUMER_MANAGED_SYMLINKS: |
     CLAUDE.md=AGENTS.md
     GEMINI.md=AGENTS.md
