@@ -65,7 +65,7 @@ jobs:
     steps:
       - name: Validate Renovate metadata
         id: metadata
-        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
             const pullNumber = context.payload.pull_request?.number;
@@ -151,7 +151,7 @@ jobs:
 
       - name: Check out the Renovate commit without credentials
         if: steps.metadata.outputs.sync-mode != 'none'
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ steps.metadata.outputs.head-sha }}
           path: repository
@@ -159,7 +159,7 @@ jobs:
 
       - name: Check out the trusted Devtools owner base without credentials
         if: steps.metadata.outputs.sync-mode == 'devtools-owner'
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ steps.metadata.outputs.base-sha }}
           path: trusted-owner
@@ -178,7 +178,7 @@ jobs:
       - name: Resolve the exact selected toolchain
         if: steps.metadata.outputs.sync-mode == 'consumer'
         id: toolchain
-        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
             const fs = require('node:fs');
@@ -367,7 +367,7 @@ jobs:
           test "$first_hash" = "$second_hash"
 
       - name: Package deterministic managed changes
-        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           BASE_SHA: ${{ steps.metadata.outputs.base-sha }}
           HEAD_REF: ${{ steps.metadata.outputs.head-ref }}
@@ -605,7 +605,7 @@ jobs:
             }));
 
       - name: Upload deterministic managed changes
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: renovate-managed
           path: ${{ runner.temp }}/renovate-managed.json
@@ -621,14 +621,14 @@ jobs:
       commit-created: ${{ steps.managed-commit.outputs.commit-created }}
     steps:
       - name: Download deterministic managed changes
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: renovate-managed
           path: ${{ runner.temp }}/renovate-managed
 
       - name: Create repository-scoped Renovate synchronization token
         id: renovate-sync-token
-        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ inputs.renovate_sync_client_id }}
           private-key: ${{ secrets.renovate_sync_private_key }}
@@ -640,7 +640,7 @@ jobs:
 
       - name: Commit managed changes and trigger pull request CI
         id: managed-commit
-        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           ARTIFACT_PATH: ${{ runner.temp }}/renovate-managed/renovate-managed.json
         with:
@@ -1073,7 +1073,7 @@ jobs:
     steps:
       - name: Wait for the exact synchronized head to become mergeable
         id: gate
-        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           github-token: ${{ github.token }}
           script: |
@@ -1237,7 +1237,7 @@ jobs:
       - name: Create repository-scoped Renovate merge token
         if: steps.gate.outputs.head-sha != ''
         id: renovate-merge-token
-        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ inputs.renovate_sync_client_id }}
           private-key: ${{ secrets.renovate_sync_private_key }}
@@ -1250,7 +1250,7 @@ jobs:
 
       - name: Merge the unchanged validated head
         if: steps.gate.outputs.head-sha != ''
-        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           EXPECTED_HEAD_SHA: ${{ steps.gate.outputs.head-sha }}
         with:
@@ -1454,7 +1454,7 @@ jobs:
       - name: Create central Renovate reconciliation token
         if: steps.gate.outputs.head-sha != ''
         id: renovate-reconcile-token
-        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ inputs.renovate_sync_client_id }}
           private-key: ${{ secrets.renovate_sync_private_key }}
@@ -1464,7 +1464,7 @@ jobs:
 
       - name: Reconcile sibling Renovate pull requests
         if: steps.gate.outputs.head-sha != ''
-        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           TARGET_REPOSITORY: ${{ github.repository }}
         with:
