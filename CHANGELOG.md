@@ -1,5 +1,11 @@
 # @ankhorage/renovate
 
+## 0.3.17
+
+### Patch Changes
+
+- 637b2cb: Update workflow actions to native Node 24 runtimes.
+
 ## 0.3.16
 
 ### Patch Changes
