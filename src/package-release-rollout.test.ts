@@ -22,6 +22,10 @@ describe('package release rollout registry', () => {
     expect(registry.repositories).toContain('ankhorage/devtools');
     expect(registry.repositories).toContain('ankhorage/infra-local');
     expect(registry.repositories).toContain('ankhorage/infra-minikube');
+    expect(registry.repositories).toContain('ankhorage/db-supabase');
+    expect(registry.repositories).not.toContain('ankhorage/supabase-db');
+    expect(registry.repositories).toContain('ankhorage/secrets-supabase-vault');
+    expect(registry.repositories).not.toContain('ankhorage/supabase-vault');
     expect(registry.repositories).not.toContain('ankhorage/local');
     expect(registry.repositories).not.toContain('ankhorage/minikube');
     expect(registry.repositories).toContain('ankhorage/studio');
