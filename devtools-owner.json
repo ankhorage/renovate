@@ -5,21 +5,21 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "Track the Devtools bootstrap copy of the immutable Renovate workflow digest.",
+      "description": "Track the Devtools bootstrap copy of the immutable Renovate workflow release.",
       "managerFilePatterns": ["/^src\\/tools\\/workflows\\/files\\/renovate\\.yml$/"],
       "matchStrings": [
-        "uses:\\s+ankhorage/renovate/\\.github/workflows/changeset\\.yml@(?<currentDigest>[0-9a-f]{40})"
+        "uses:\\s+ankhorage/renovate/\\.github/workflows/changeset\\.yml@(?<currentDigest>[0-9a-f]{40})\\s+#\\s+renovate:\\s+workflow=(?<currentValue>\\d+\\.\\d+\\.\\d+)"
       ],
-      "currentValueTemplate": "main",
       "depNameTemplate": "ankhorage/renovate",
-      "datasourceTemplate": "github-digest",
-      "autoReplaceStringTemplate": "uses: ankhorage/renovate/.github/workflows/changeset.yml@{{{newDigest}}}"
+      "datasourceTemplate": "github-tags",
+      "versioningTemplate": "semver-coerced",
+      "autoReplaceStringTemplate": "uses: ankhorage/renovate/.github/workflows/changeset.yml@{{{newDigest}}} # renovate: workflow={{{newValue}}}"
     }
   ],
   "packageRules": [
     {
-      "description": "Update the Devtools bootstrap digest in the same PR as its installed caller.",
-      "matchDatasources": ["github-digest"],
+      "description": "Update the Devtools bootstrap release in the same PR as its installed caller.",
+      "matchDatasources": ["github-tags"],
       "matchManagers": ["custom.regex"],
       "matchPackageNames": ["ankhorage/renovate"],
       "matchFileNames": ["src/tools/workflows/files/renovate.yml"],

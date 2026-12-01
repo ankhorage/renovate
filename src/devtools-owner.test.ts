@@ -7,7 +7,7 @@ const devtoolsOwnerPreset = readPreset('../devtools-owner.json');
 
 const effectiveRules = [...consumerPreset.packageRules, ...devtoolsOwnerPreset.packageRules];
 
-test('updates the Devtools bootstrap and installed workflow digests on the same branch', () => {
+test('updates the Devtools bootstrap and installed workflow releases on the same branch', () => {
   const callerPath = '.github/workflows/renovate.yml';
   const templatePath = 'src/tools/workflows/files/renovate.yml';
   const [callerManager] = consumerPreset.customManagers ?? [];
@@ -16,7 +16,7 @@ test('updates the Devtools bootstrap and installed workflow digests on the same 
     matchStrings: callerManager?.matchStrings,
     datasourceTemplate: callerManager?.datasourceTemplate,
     depNameTemplate: callerManager?.depNameTemplate,
-    currentValueTemplate: callerManager?.currentValueTemplate,
+    versioningTemplate: callerManager?.versioningTemplate,
     autoReplaceStringTemplate: callerManager?.autoReplaceStringTemplate,
   });
   const [filePattern] = templateManager?.managerFilePatterns ?? [];
@@ -24,13 +24,13 @@ test('updates the Devtools bootstrap and installed workflow digests on the same 
   expect(matcher.test(templatePath)).toBe(true);
   expect(matcher.test(callerPath)).toBe(false);
 
-  const digest = {
-    datasource: 'github-digest',
+  const release = {
+    datasource: 'github-tags',
     manager: 'custom.regex',
     repository: 'ankhorage/devtools',
-    updateType: 'digest',
+    updateType: 'patch',
   };
-  const caller = dependency('ankhorage/renovate', { ...digest, fileName: callerPath });
+  const caller = dependency('ankhorage/renovate', { ...release, fileName: callerPath });
   const template = { ...caller, fileName: templatePath };
   const callerPolicy = resolveRules(effectiveRules, caller);
   expect(callerPolicy.groupSlug).toBe('ankhorage-renovate-workflow');

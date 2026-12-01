@@ -123,26 +123,26 @@ describe('consumer policy migration', () => {
 });
 
 describe('consumer workflow updates', () => {
-  test('tracks every current immutable consumer workflow pin', () => {
+  test('tracks immutable Renovate workflow releases instead of the moving main branch', () => {
     const [workflowManager] = consumerPreset.customManagers ?? [];
     expect(workflowManager).toMatchObject({
       autoReplaceStringTemplate:
-        'uses: ankhorage/renovate/.github/workflows/changeset.yml@{{{newDigest}}}',
-      currentValueTemplate: 'main',
+        'uses: ankhorage/renovate/.github/workflows/changeset.yml@{{{newDigest}}} # renovate: workflow={{{newValue}}}',
       customType: 'regex',
-      datasourceTemplate: 'github-digest',
+      datasourceTemplate: 'github-tags',
       depNameTemplate: 'ankhorage/renovate',
       managerFilePatterns: ['/^\\.github\\/workflows\\/renovate\\.yml$/'],
+      versioningTemplate: 'semver-coerced',
     });
 
     const [matchString] = workflowManager?.matchStrings ?? [];
     expect(matchString).toBeDefined();
     const currentWorkflow =
       'uses: ankhorage/renovate/.github/workflows/changeset.yml@' +
-      '1721d245371e879301d7a2e5299d1c5790d97459';
+      '1721d245371e879301d7a2e5299d1c5790d97459 # renovate: workflow=0.3.17';
     const nextWorkflow =
       'uses: ankhorage/renovate/.github/workflows/changeset.yml@' +
-      '7d4a5104b94e763ca5be34919f4fcfbb12efd526';
+      '7d4a5104b94e763ca5be34919f4fcfbb12efd526 # renovate: workflow=0.3.18';
     const matcher = new RegExp(matchString ?? '');
 
     expect(matcher.test(currentWorkflow)).toBe(true);
@@ -153,19 +153,25 @@ describe('consumer workflow updates', () => {
     expect(matcher.test('uses: ankhorage/renovate/.github/workflows/changeset.yml@main')).toBe(
       false,
     );
+    expect(
+      matcher.test(
+        'uses: ankhorage/renovate/.github/workflows/changeset.yml@' +
+          '1721d245371e879301d7a2e5299d1c5790d97459 # renovate: workflow=main',
+      ),
+    ).toBe(false);
   });
 });
 
 describe('consumer workflow update permissions', () => {
-  test('enables only the canonical workflow digest dependency', () => {
+  test('enables only the canonical workflow release dependency', () => {
     expect(
       resolveRules(
         consumerPreset.packageRules,
         dependency('ankhorage/renovate', {
-          datasource: 'github-digest',
+          datasource: 'github-tags',
           fileName: '.github/workflows/renovate.yml',
           manager: 'custom.regex',
-          updateType: 'digest',
+          updateType: 'patch',
         }),
       ),
     ).toMatchObject({
