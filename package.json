@@ -61,12 +61,12 @@
     "test:standalone": "bun test src/index.test.ts"
   },
   "devDependencies": {
-    "@ankhorage/devtools": "^2.10.9",
+    "@ankhorage/devtools": "^2.12.14",
     "@ankhorage/paradox": "^0.6.1",
-    "@types/bun": "^1.4.2",
+    "@types/bun": "^1.4.5",
     "@types/node": "^26.6.11",
     "renovate": "^45.6.4",
     "typescript": "~6.0.3"
   },
-  "packageManager": "bun@1.4.2"
+  "packageManager": "bun@1.4.5"
 }
