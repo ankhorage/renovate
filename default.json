@@ -21,15 +21,15 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "Track the current immutable Renovate synchronization workflow digest.",
+      "description": "Track the current immutable Renovate synchronization workflow release.",
       "managerFilePatterns": ["/^\\.github\\/workflows\\/renovate\\.yml$/"],
       "matchStrings": [
-        "uses:\\s+ankhorage/renovate/\\.github/workflows/changeset\\.yml@(?<currentDigest>[0-9a-f]{40})"
+        "uses:\\s+ankhorage/renovate/\\.github/workflows/changeset\\.yml@(?<currentDigest>[0-9a-f]{40})\\s+#\\s+renovate:\\s+workflow=v(?<currentValue>\\d+\\.\\d+\\.\\d+)"
       ],
-      "currentValueTemplate": "main",
       "depNameTemplate": "ankhorage/renovate",
-      "datasourceTemplate": "github-digest",
-      "autoReplaceStringTemplate": "uses: ankhorage/renovate/.github/workflows/changeset.yml@{{{newDigest}}}"
+      "datasourceTemplate": "github-tags",
+      "versioningTemplate": "semver-coerced",
+      "autoReplaceStringTemplate": "uses: ankhorage/renovate/.github/workflows/changeset.yml@{{{newDigest}}} # renovate: workflow=v{{{newValue}}}"
     },
     {
       "customType": "regex",
@@ -124,8 +124,8 @@
       "enabled": false
     },
     {
-      "description": "Update the immutable Renovate synchronization workflow before Devtools synchronization.",
-      "matchDatasources": ["github-digest"],
+      "description": "Update the immutable Renovate synchronization workflow release before Devtools synchronization.",
+      "matchDatasources": ["github-tags"],
       "matchManagers": ["custom.regex"],
       "matchPackageNames": ["ankhorage/renovate"],
       "matchFileNames": [".github/workflows/renovate.yml"],

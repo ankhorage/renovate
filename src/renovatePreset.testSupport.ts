@@ -40,6 +40,7 @@ interface CustomManager {
   readonly description: string;
   readonly managerFilePatterns: readonly string[];
   readonly matchStrings: readonly string[];
+  readonly versioningTemplate?: string;
 }
 
 export interface Preset {
