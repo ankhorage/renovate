@@ -1,5 +1,11 @@
 # @ankhorage/renovate
 
+## 0.3.18
+
+### Patch Changes
+
+- 79a7501: Track reusable workflow updates through immutable Renovate releases instead of the moving main branch.
+
 ## 0.3.17
 
 ### Patch Changes

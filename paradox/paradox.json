@@ -18,7 +18,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v0.3.17",
+      "value": "v0.3.18",
       "color": "cb3837"
     },
     {
@@ -54,8 +54,8 @@
     {
       "id": "tests",
       "label": "tests",
-      "value": "checked",
-      "color": "0a7f3f"
+      "value": "configured",
+      "color": "6f42c1"
     },
     {
       "id": "docs",
@@ -255,7 +255,7 @@
       "security": [],
       "sourceLocation": {
         "filePath": "src/package-release-rollout.test.ts",
-        "line": 144,
+        "line": 148,
         "column": 1
       }
     },
@@ -266,7 +266,7 @@
       "security": [],
       "sourceLocation": {
         "filePath": "src/renovatePreset.testSupport.ts",
-        "line": 86,
+        "line": 87,
         "column": 1
       }
     },
@@ -277,7 +277,7 @@
       "security": [],
       "sourceLocation": {
         "filePath": "src/renovatePreset.testSupport.ts",
-        "line": 99,
+        "line": 100,
         "column": 1
       }
     },
@@ -288,7 +288,7 @@
       "security": [],
       "sourceLocation": {
         "filePath": "src/renovatePreset.testSupport.ts",
-        "line": 106,
+        "line": 107,
         "column": 1
       }
     },
@@ -299,7 +299,7 @@
       "security": [],
       "sourceLocation": {
         "filePath": "src/renovatePreset.testSupport.ts",
-        "line": 118,
+        "line": 119,
         "column": 1
       }
     },
@@ -310,7 +310,7 @@
       "security": [],
       "sourceLocation": {
         "filePath": "src/renovatePreset.testSupport.ts",
-        "line": 129,
+        "line": 130,
         "column": 1
       }
     },
@@ -321,7 +321,7 @@
       "security": [],
       "sourceLocation": {
         "filePath": "src/renovatePreset.testSupport.ts",
-        "line": 133,
+        "line": 134,
         "column": 1
       }
     },
@@ -332,7 +332,7 @@
       "security": [],
       "sourceLocation": {
         "filePath": "src/renovatePreset.testSupport.ts",
-        "line": 161,
+        "line": 162,
         "column": 1
       }
     },
@@ -343,7 +343,7 @@
       "security": [],
       "sourceLocation": {
         "filePath": "src/renovatePreset.testSupport.ts",
-        "line": 209,
+        "line": 210,
         "column": 1
       }
     },
@@ -354,7 +354,7 @@
       "security": [],
       "sourceLocation": {
         "filePath": "src/renovatePreset.testSupport.ts",
-        "line": 229,
+        "line": 230,
         "column": 1
       }
     },
@@ -365,7 +365,7 @@
       "security": [],
       "sourceLocation": {
         "filePath": "src/renovatePreset.testSupport.ts",
-        "line": 237,
+        "line": 238,
         "column": 1
       }
     },
@@ -376,7 +376,7 @@
       "security": [],
       "sourceLocation": {
         "filePath": "src/renovatePreset.testSupport.ts",
-        "line": 245,
+        "line": 246,
         "column": 1
       }
     },
@@ -387,7 +387,7 @@
       "security": [],
       "sourceLocation": {
         "filePath": "src/renovatePreset.testSupport.ts",
-        "line": 266,
+        "line": 267,
         "column": 1
       }
     },
@@ -398,7 +398,7 @@
       "security": [],
       "sourceLocation": {
         "filePath": "src/renovatePreset.testSupport.ts",
-        "line": 273,
+        "line": 274,
         "column": 1
       }
     }
