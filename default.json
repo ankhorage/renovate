@@ -24,12 +24,12 @@
       "description": "Track the current immutable Renovate synchronization workflow release.",
       "managerFilePatterns": ["/^\\.github\\/workflows\\/renovate\\.yml$/"],
       "matchStrings": [
-        "uses:\\s+ankhorage/renovate/\\.github/workflows/changeset\\.yml@(?<currentDigest>[0-9a-f]{40})\\s+#\\s+renovate:\\s+workflow=(?<currentValue>\\d+\\.\\d+\\.\\d+)"
+        "uses:\\s+ankhorage/renovate/\\.github/workflows/changeset\\.yml@(?<currentDigest>[0-9a-f]{40})\\s+#\\s+renovate:\\s+workflow=(?<currentValue>v\\d+\\.\\d+\\.\\d+)"
       ],
       "depNameTemplate": "ankhorage/renovate",
       "datasourceTemplate": "github-tags",
       "versioningTemplate": "semver-coerced",
-      "autoReplaceStringTemplate": "uses: ankhorage/renovate/.github/workflows/changeset.yml@{{{newDigest}}} # renovate: workflow={{{newValue}}}"
+      "autoReplaceStringTemplate": "uses: ankhorage/renovate/.github/workflows/changeset.yml@{{{newDigest}}} # renovate: workflow=v{{{newValue}}}"
     },
     {
       "customType": "regex",

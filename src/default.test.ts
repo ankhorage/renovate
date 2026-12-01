@@ -127,7 +127,7 @@ describe('consumer workflow updates', () => {
     const [workflowManager] = consumerPreset.customManagers ?? [];
     expect(workflowManager).toMatchObject({
       autoReplaceStringTemplate:
-        'uses: ankhorage/renovate/.github/workflows/changeset.yml@{{{newDigest}}} # renovate: workflow={{{newValue}}}',
+        'uses: ankhorage/renovate/.github/workflows/changeset.yml@{{{newDigest}}} # renovate: workflow=v{{{newValue}}}',
       customType: 'regex',
       datasourceTemplate: 'github-tags',
       depNameTemplate: 'ankhorage/renovate',
@@ -139,10 +139,10 @@ describe('consumer workflow updates', () => {
     expect(matchString).toBeDefined();
     const currentWorkflow =
       'uses: ankhorage/renovate/.github/workflows/changeset.yml@' +
-      '1721d245371e879301d7a2e5299d1c5790d97459 # renovate: workflow=0.3.17';
+      '1721d245371e879301d7a2e5299d1c5790d97459 # renovate: workflow=v0.3.17';
     const nextWorkflow =
       'uses: ankhorage/renovate/.github/workflows/changeset.yml@' +
-      '7d4a5104b94e763ca5be34919f4fcfbb12efd526 # renovate: workflow=0.3.18';
+      '7d4a5104b94e763ca5be34919f4fcfbb12efd526 # renovate: workflow=v0.3.18';
     const matcher = new RegExp(matchString ?? '');
 
     expect(matcher.test(currentWorkflow)).toBe(true);
