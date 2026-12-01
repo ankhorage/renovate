@@ -42,7 +42,7 @@ describe('trusted Renovate integration', () => {
   test('isolates untrusted branch preparation from write credentials', () => {
     expect(prepareJob).toContain('contents: read');
     expect(prepareJob).toContain('persist-credentials: false');
-    expect(prepareJob).toContain('actions/checkout@11d5960a326750d5838078e36cf38b85af677262');
+    expect(prepareJob).toContain('actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1');
     expect(commitJob).toContain('contents: read');
     expect(commitJob).not.toContain('actions/checkout');
     expect(commitJob).not.toContain('\n        run: |');
@@ -160,7 +160,7 @@ describe('trusted Renovate App authentication', () => {
     expect(workflow).toContain('renovate_sync_client_id:');
     expect(workflow).toContain('renovate_sync_private_key:');
     expect(commitJob).toContain(
-      'actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1',
+      'actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc',
     );
     expect(commitJob).toContain('owner: ${{ github.repository_owner }}');
     expect(commitJob).toContain('repositories: ${{ github.event.repository.name }}');
