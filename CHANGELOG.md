@@ -1,5 +1,11 @@
 # @ankhorage/renovate
 
+## 0.3.19
+
+### Patch Changes
+
+- 410f5ce: Force exact package-release rules after consumer presets so Devtools rollouts cannot be disabled by the canonical default-deny rule.
+
 ## 0.3.18
 
 ### Patch Changes

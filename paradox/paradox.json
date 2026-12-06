@@ -18,7 +18,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v0.3.18",
+      "value": "v0.3.19",
       "color": "cb3837"
     },
     {
@@ -255,7 +255,7 @@
       "security": [],
       "sourceLocation": {
         "filePath": "src/package-release-rollout.test.ts",
-        "line": 148,
+        "line": 150,
         "column": 1
       }
     },
