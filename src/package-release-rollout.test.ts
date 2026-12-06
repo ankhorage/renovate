@@ -16,9 +16,11 @@ const releaseWorkflow = readFileSync(
 
 describe('package release rollout registry', () => {
   test('lists every reviewed managed package consumer exactly once', () => {
-    expect(registry.repositories).toHaveLength(34);
+    expect(registry.repositories).toHaveLength(36);
     expect(new Set(registry.repositories).size).toBe(registry.repositories.length);
     expect(registry.repositories).toContain('ankhorage/apm');
+    expect(registry.repositories).toContain('ankhorage/atlas');
+    expect(registry.repositories).toContain('ankhorage/ch-fusspflege-massagen');
     expect(registry.repositories).toContain('ankhorage/devtools');
     expect(registry.repositories).toContain('ankhorage/infra-local');
     expect(registry.repositories).toContain('ankhorage/infra-minikube');
