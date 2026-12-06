@@ -4,9 +4,11 @@
   "repositories": [
     "ankhorage/ankh",
     "ankhorage/apm",
+    "ankhorage/atlas",
     "ankhorage/auth-supabase",
     "ankhorage/board",
     "ankhorage/color-theory",
+    "ankhorage/ch-fusspflege-massagen",
     "ankhorage/contracts",
     "ankhorage/data-sources",
     "ankhorage/deploy",
