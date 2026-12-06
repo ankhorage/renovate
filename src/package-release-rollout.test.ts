@@ -156,10 +156,10 @@ function readReleasePackageRules(
   if (stepStart < 0) {
     throw new Error('Package rollout workflow does not declare the final package update step.');
   }
-  const marker = 'RENOVATE_PACKAGE_RULES: >-\n            ';
+  const marker = 'RENOVATE_FORCE: >-\n            ';
   const start = workflow.indexOf(marker, stepStart);
   if (start < 0) {
-    throw new Error('Package rollout workflow does not declare RENOVATE_PACKAGE_RULES.');
+    throw new Error('Package rollout workflow does not declare a forced exact-package rule.');
   }
   const rendered = workflow
     .slice(start + marker.length)
@@ -167,11 +167,17 @@ function readReleasePackageRules(
     ?.replace('${{ needs.validate.outputs.package_name }}', packageName)
     .replace('${{ needs.validate.outputs.version }}', version);
   if (!rendered) throw new Error('Package rollout package rules are empty.');
-  const parsed: unknown = JSON.parse(rendered);
-  if (!Array.isArray(parsed) || parsed.length !== 2) {
+  const forcedConfig: unknown = JSON.parse(rendered);
+  if (
+    typeof forcedConfig !== 'object' ||
+    forcedConfig === null ||
+    !('packageRules' in forcedConfig) ||
+    !Array.isArray(forcedConfig.packageRules) ||
+    forcedConfig.packageRules.length !== 2
+  ) {
     throw new Error(
       'Package rollout must disable unrelated npm updates before enabling the exact released package.',
     );
   }
-  return parsed as readonly ReleasePackageRule[];
+  return forcedConfig.packageRules as readonly ReleasePackageRule[];
 }
