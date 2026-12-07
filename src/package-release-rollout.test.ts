@@ -109,9 +109,10 @@ describe('package release rollout execution', () => {
   });
 
   test('guarantees the exact released package while retaining canonical grouping', () => {
-    const rules = readReleasePackageRules('@ankhorage/apm', '0.8.9');
+    const forcedConfig = readReleaseForceConfig('@ankhorage/apm', '0.8.9');
 
-    expect(rules).toEqual([
+    expect(forcedConfig.pruneStaleBranches).toBe(false);
+    expect(forcedConfig.packageRules).toEqual([
       {
         matchDatasources: ['npm'],
         matchPackageNames: ['*'],
@@ -145,12 +146,13 @@ describe('package release rollout execution', () => {
 });
 
 type ReleasePackageRule = Readonly<Record<string, unknown>>;
+type ReleaseForceConfig = Readonly<{
+  packageRules: readonly ReleasePackageRule[];
+  pruneStaleBranches: boolean;
+}>;
 
 /*** Parse the final exact-package rollout rules from the managed workflow fixture. */
-function readReleasePackageRules(
-  packageName: string,
-  version: string,
-): readonly ReleasePackageRule[] {
+function readReleaseForceConfig(packageName: string, version: string): ReleaseForceConfig {
   const stepMarker = '- name: Run Renovate immediately for the released package';
   const stepStart = workflow.indexOf(stepMarker);
   if (stepStart < 0) {
@@ -171,13 +173,15 @@ function readReleasePackageRules(
   if (
     typeof forcedConfig !== 'object' ||
     forcedConfig === null ||
+    !('pruneStaleBranches' in forcedConfig) ||
+    forcedConfig.pruneStaleBranches !== false ||
     !('packageRules' in forcedConfig) ||
     !Array.isArray(forcedConfig.packageRules) ||
     forcedConfig.packageRules.length !== 2
   ) {
     throw new Error(
-      'Package rollout must disable unrelated npm updates before enabling the exact released package.',
+      'Package rollout must preserve unrelated Renovate branches while updating only the exact released package.',
     );
   }
-  return forcedConfig.packageRules as readonly ReleasePackageRule[];
+  return forcedConfig as ReleaseForceConfig;
 }
