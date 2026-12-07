@@ -18,7 +18,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v0.3.19",
+      "value": "v0.3.20",
       "color": "cb3837"
     },
     {
@@ -249,13 +249,13 @@
       }
     },
     {
-      "name": "readReleasePackageRules",
+      "name": "readReleaseForceConfig",
       "description": "Parse the final exact-package rollout rules from the managed workflow fixture.",
       "see": [],
       "security": [],
       "sourceLocation": {
         "filePath": "src/package-release-rollout.test.ts",
-        "line": 150,
+        "line": 159,
         "column": 1
       }
     },
@@ -810,8 +810,8 @@
       },
       {
         "fromSymbol": "src/package-release-rollout.test.ts",
-        "toSymbol": "readReleasePackageRules",
-        "callExpression": "readReleasePackageRules",
+        "toSymbol": "readReleaseForceConfig",
+        "callExpression": "readReleaseForceConfig",
         "sourcePath": "src/package-release-rollout.test.ts"
       },
       {

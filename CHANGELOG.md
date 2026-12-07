@@ -1,5 +1,11 @@
 # @ankhorage/renovate
 
+## 0.3.20
+
+### Patch Changes
+
+- 89303b3: Preserve the trusted automerge metadata when rolling out an exact released package to managed consumers.
+
 ## 0.3.19
 
 ### Patch Changes
