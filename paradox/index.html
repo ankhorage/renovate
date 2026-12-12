@@ -138,9 +138,19 @@
       <small>1 function</small>
     </button>
   </li><li>
+    <button class="nav-button" type="button" data-target="src/package-release-consumer-filter.test.ts">
+      src/package-release-consumer-filter.test.ts
+      <small>4 functions</small>
+    </button>
+  </li><li>
     <button class="nav-button" type="button" data-target="src/package-release-rollout.test.ts">
       src/package-release-rollout.test.ts
       <small>1 function</small>
+    </button>
+  </li><li>
+    <button class="nav-button" type="button" data-target="src/rate-limit-handling.test.ts">
+      src/rate-limit-handling.test.ts
+      <small>12 functions</small>
     </button>
   </li><li>
     <button class="nav-button" type="button" data-target="src/renovatePreset.testSupport.ts">
@@ -159,7 +169,7 @@
       <div class="summary">
         <div><strong>0</strong><span class="muted">public exports</span></div>
         <div><strong>0</strong><span class="muted">components</span></div>
-        <div><strong>20</strong><span class="muted">modules</span></div>
+        <div><strong>22</strong><span class="muted">modules</span></div>
         <div><strong>1</strong><span class="muted">entrypoints</span></div>
       </div>
       <h3>Entrypoints</h3>
@@ -237,6 +247,11 @@
     <p class="muted">Referenced module</p>
     <p><strong>Dependencies:</strong> <span class="empty">None</span></p>
     <p><strong>Exports:</strong> <span class="empty">None</span></p>
+  </article><article class="item" data-search="src/package-release-consumer-filter.test.ts">
+    <h3>src/package-release-consumer-filter.test.ts</h3>
+    <p class="muted">Referenced module</p>
+    <p><strong>Dependencies:</strong> <span class="empty">None</span></p>
+    <p><strong>Exports:</strong> <span class="empty">None</span></p>
   </article><article class="item" data-search="src/package-release-rollout.test.ts">
     <h3>src/package-release-rollout.test.ts</h3>
     <p class="muted">Referenced module</p>
@@ -246,6 +261,11 @@
     <h3>src/peer-range-policy.test.ts</h3>
     <p class="muted">Referenced module</p>
     <p><strong>Dependencies:</strong> <code>src/renovatePreset.testSupport.ts</code></p>
+    <p><strong>Exports:</strong> <span class="empty">None</span></p>
+  </article><article class="item" data-search="src/rate-limit-handling.test.ts">
+    <h3>src/rate-limit-handling.test.ts</h3>
+    <p class="muted">Referenced module</p>
+    <p><strong>Dependencies:</strong> <span class="empty">None</span></p>
     <p><strong>Exports:</strong> <span class="empty">None</span></p>
   </article><article class="item" data-search="src/reconciliation-workflow.test.ts">
     <h3>src/reconciliation-workflow.test.ts</h3>
@@ -322,11 +342,15 @@
   module_src_index_ts[&quot;src/index.ts&quot;]
   module_src_merged_branch_cleanup_test_ts[&quot;src/merged-branch-cleanup.test.ts&quot;]
   package__ankhorage_renovate -.-&gt; module_src_merged_branch_cleanup_test_ts
+  module_src_package_release_consumer_filter_test_ts[&quot;src/package-release-consumer-filter.test.ts&quot;]
+  package__ankhorage_renovate -.-&gt; module_src_package_release_consumer_filter_test_ts
   module_src_package_release_rollout_test_ts[&quot;src/package-release-rollout.test.ts&quot;]
   package__ankhorage_renovate -.-&gt; module_src_package_release_rollout_test_ts
   module_src_peer_range_policy_test_ts[&quot;src/peer-range-policy.test.ts&quot;]
   package__ankhorage_renovate -.-&gt; module_src_peer_range_policy_test_ts
   module_src_peer_range_policy_test_ts --&gt; module_src_renovatePreset_testSupport_ts
+  module_src_rate_limit_handling_test_ts[&quot;src/rate-limit-handling.test.ts&quot;]
+  package__ankhorage_renovate -.-&gt; module_src_rate_limit_handling_test_ts
   module_src_reconciliation_workflow_test_ts[&quot;src/reconciliation-workflow.test.ts&quot;]
   package__ankhorage_renovate -.-&gt; module_src_reconciliation_workflow_test_ts
   module_src_release_consumer_ruleset_sync_test_ts[&quot;src/release-consumer-ruleset-sync.test.ts&quot;]
@@ -376,11 +400,15 @@
   module_src_index_ts[&quot;src/index.ts&quot;]
   module_src_merged_branch_cleanup_test_ts[&quot;src/merged-branch-cleanup.test.ts&quot;]
   package__ankhorage_renovate -.-&gt; module_src_merged_branch_cleanup_test_ts
+  module_src_package_release_consumer_filter_test_ts[&quot;src/package-release-consumer-filter.test.ts&quot;]
+  package__ankhorage_renovate -.-&gt; module_src_package_release_consumer_filter_test_ts
   module_src_package_release_rollout_test_ts[&quot;src/package-release-rollout.test.ts&quot;]
   package__ankhorage_renovate -.-&gt; module_src_package_release_rollout_test_ts
   module_src_peer_range_policy_test_ts[&quot;src/peer-range-policy.test.ts&quot;]
   package__ankhorage_renovate -.-&gt; module_src_peer_range_policy_test_ts
   module_src_peer_range_policy_test_ts --&gt; module_src_renovatePreset_testSupport_ts
+  module_src_rate_limit_handling_test_ts[&quot;src/rate-limit-handling.test.ts&quot;]
+  package__ankhorage_renovate -.-&gt; module_src_rate_limit_handling_test_ts
   module_src_reconciliation_workflow_test_ts[&quot;src/reconciliation-workflow.test.ts&quot;]
   package__ankhorage_renovate -.-&gt; module_src_reconciliation_workflow_test_ts
   module_src_release_consumer_ruleset_sync_test_ts[&quot;src/release-consumer-ruleset-sync.test.ts&quot;]
@@ -411,8 +439,10 @@
   module_src_index_test_ts[&quot;src/index.test.ts&quot;]
   module_src_index_ts[&quot;src/index.ts&quot;]
   module_src_merged_branch_cleanup_test_ts[&quot;src/merged-branch-cleanup.test.ts&quot;]
+  module_src_package_release_consumer_filter_test_ts[&quot;src/package-release-consumer-filter.test.ts&quot;]
   module_src_package_release_rollout_test_ts[&quot;src/package-release-rollout.test.ts&quot;]
   module_src_peer_range_policy_test_ts[&quot;src/peer-range-policy.test.ts&quot;]
+  module_src_rate_limit_handling_test_ts[&quot;src/rate-limit-handling.test.ts&quot;]
   module_src_reconciliation_workflow_test_ts[&quot;src/reconciliation-workflow.test.ts&quot;]
   module_src_release_consumer_ruleset_sync_test_ts[&quot;src/release-consumer-ruleset-sync.test.ts&quot;]
   module_src_renovate_caller_workflow_test_ts[&quot;src/renovate-caller-workflow.test.ts&quot;]
@@ -443,8 +473,10 @@
   module_src_index_test_ts[&quot;src/index.test.ts&quot;]
   module_src_index_ts[&quot;src/index.ts&quot;]
   module_src_merged_branch_cleanup_test_ts[&quot;src/merged-branch-cleanup.test.ts&quot;]
+  module_src_package_release_consumer_filter_test_ts[&quot;src/package-release-consumer-filter.test.ts&quot;]
   module_src_package_release_rollout_test_ts[&quot;src/package-release-rollout.test.ts&quot;]
   module_src_peer_range_policy_test_ts[&quot;src/peer-range-policy.test.ts&quot;]
+  module_src_rate_limit_handling_test_ts[&quot;src/rate-limit-handling.test.ts&quot;]
   module_src_reconciliation_workflow_test_ts[&quot;src/reconciliation-workflow.test.ts&quot;]
   module_src_release_consumer_ruleset_sync_test_ts[&quot;src/release-consumer-ruleset-sync.test.ts&quot;]
   module_src_renovate_caller_workflow_test_ts[&quot;src/renovate-caller-workflow.test.ts&quot;]
@@ -477,8 +509,10 @@
   module_src_index_test_ts[&quot;src/index.test.ts&quot;]
   module_src_index_ts[&quot;src/index.ts&quot;]
   module_src_merged_branch_cleanup_test_ts[&quot;src/merged-branch-cleanup.test.ts&quot;]
+  module_src_package_release_consumer_filter_test_ts[&quot;src/package-release-consumer-filter.test.ts&quot;]
   module_src_package_release_rollout_test_ts[&quot;src/package-release-rollout.test.ts&quot;]
   module_src_peer_range_policy_test_ts[&quot;src/peer-range-policy.test.ts&quot;]
+  module_src_rate_limit_handling_test_ts[&quot;src/rate-limit-handling.test.ts&quot;]
   module_src_reconciliation_workflow_test_ts[&quot;src/reconciliation-workflow.test.ts&quot;]
   module_src_release_consumer_ruleset_sync_test_ts[&quot;src/release-consumer-ruleset-sync.test.ts&quot;]
   module_src_renovate_caller_workflow_test_ts[&quot;src/renovate-caller-workflow.test.ts&quot;]
@@ -501,8 +535,10 @@
   module_src_index_test_ts[&quot;src/index.test.ts&quot;]
   module_src_index_ts[&quot;src/index.ts&quot;]
   module_src_merged_branch_cleanup_test_ts[&quot;src/merged-branch-cleanup.test.ts&quot;]
+  module_src_package_release_consumer_filter_test_ts[&quot;src/package-release-consumer-filter.test.ts&quot;]
   module_src_package_release_rollout_test_ts[&quot;src/package-release-rollout.test.ts&quot;]
   module_src_peer_range_policy_test_ts[&quot;src/peer-range-policy.test.ts&quot;]
+  module_src_rate_limit_handling_test_ts[&quot;src/rate-limit-handling.test.ts&quot;]
   module_src_reconciliation_workflow_test_ts[&quot;src/reconciliation-workflow.test.ts&quot;]
   module_src_release_consumer_ruleset_sync_test_ts[&quot;src/release-consumer-ruleset-sync.test.ts&quot;]
   module_src_renovate_caller_workflow_test_ts[&quot;src/renovate-caller-workflow.test.ts&quot;]
@@ -536,6 +572,27 @@
     <p class="empty">No description available.</p>
 </article>
     </section>
+  </section><section id="view-src-package-release-consumer-filter-test-ts" class="view" data-view="src/package-release-consumer-filter.test.ts" hidden>
+    <section class="panel">
+      <h2>src/package-release-consumer-filter.test.ts</h2>
+      <article class="item" data-search="extractBlock src/package-release-consumer-filter.test.ts ">
+    <h3>extractBlock</h3>
+    <p class="muted"><code>src/package-release-consumer-filter.test.ts:11:7</code></p>
+    <p class="empty">No description available.</p>
+</article><article class="item" data-search="rejection src/package-release-consumer-filter.test.ts ">
+    <h3>rejection</h3>
+    <p class="muted"><code>src/package-release-consumer-filter.test.ts:20:7</code></p>
+    <p class="empty">No description available.</p>
+</article><article class="item" data-search="createFilterGithub src/package-release-consumer-filter.test.ts ">
+    <h3>createFilterGithub</h3>
+    <p class="muted"><code>src/package-release-consumer-filter.test.ts:38:7</code></p>
+    <p class="empty">No description available.</p>
+</article><article class="item" data-search="runConsumerFilter src/package-release-consumer-filter.test.ts ">
+    <h3>runConsumerFilter</h3>
+    <p class="muted"><code>src/package-release-consumer-filter.test.ts:65:7</code></p>
+    <p class="empty">No description available.</p>
+</article>
+    </section>
   </section><section id="view-src-package-release-rollout-test-ts" class="view" data-view="src/package-release-rollout.test.ts" hidden>
     <section class="panel">
       <h2>src/package-release-rollout.test.ts</h2>
@@ -543,6 +600,59 @@
     <h3>readReleaseForceConfig</h3>
     <p class="muted"><code>src/package-release-rollout.test.ts:159:1</code></p>
     <p>Parse the final exact-package rollout rules from the managed workflow fixture.</p>
+</article>
+    </section>
+  </section><section id="view-src-rate-limit-handling-test-ts" class="view" data-view="src/rate-limit-handling.test.ts" hidden>
+    <section class="panel">
+      <h2>src/rate-limit-handling.test.ts</h2>
+      <article class="item" data-search="extractBlock src/rate-limit-handling.test.ts ">
+    <h3>extractBlock</h3>
+    <p class="muted"><code>src/rate-limit-handling.test.ts:10:7</code></p>
+    <p class="empty">No description available.</p>
+</article><article class="item" data-search="createWrapper src/rate-limit-handling.test.ts ">
+    <h3>createWrapper</h3>
+    <p class="muted"><code>src/rate-limit-handling.test.ts:26:7</code></p>
+    <p class="empty">No description available.</p>
+</article><article class="item" data-search="httpError src/rate-limit-handling.test.ts ">
+    <h3>httpError</h3>
+    <p class="muted"><code>src/rate-limit-handling.test.ts:49:7</code></p>
+    <p class="empty">No description available.</p>
+</article><article class="item" data-search="exhausted src/rate-limit-handling.test.ts ">
+    <h3>exhausted</h3>
+    <p class="muted"><code>src/rate-limit-handling.test.ts:55:7</code></p>
+    <p class="empty">No description available.</p>
+</article><article class="item" data-search="rejection src/rate-limit-handling.test.ts ">
+    <h3>rejection</h3>
+    <p class="muted"><code>src/rate-limit-handling.test.ts:61:7</code></p>
+    <p class="empty">No description available.</p>
+</article><article class="item" data-search="request src/rate-limit-handling.test.ts ">
+    <h3>request</h3>
+    <p class="muted"><code>src/rate-limit-handling.test.ts:93:11</code></p>
+    <p class="empty">No description available.</p>
+</article><article class="item" data-search="request src/rate-limit-handling.test.ts ">
+    <h3>request</h3>
+    <p class="muted"><code>src/rate-limit-handling.test.ts:108:11</code></p>
+    <p class="empty">No description available.</p>
+</article><article class="item" data-search="request src/rate-limit-handling.test.ts ">
+    <h3>request</h3>
+    <p class="muted"><code>src/rate-limit-handling.test.ts:121:11</code></p>
+    <p class="empty">No description available.</p>
+</article><article class="item" data-search="secondary src/rate-limit-handling.test.ts ">
+    <h3>secondary</h3>
+    <p class="muted"><code>src/rate-limit-handling.test.ts:134:11</code></p>
+    <p class="empty">No description available.</p>
+</article><article class="item" data-search="flaky src/rate-limit-handling.test.ts ">
+    <h3>flaky</h3>
+    <p class="muted"><code>src/rate-limit-handling.test.ts:137:11</code></p>
+    <p class="empty">No description available.</p>
+</article><article class="item" data-search="request src/rate-limit-handling.test.ts ">
+    <h3>request</h3>
+    <p class="muted"><code>src/rate-limit-handling.test.ts:154:11</code></p>
+    <p class="empty">No description available.</p>
+</article><article class="item" data-search="request src/rate-limit-handling.test.ts ">
+    <h3>request</h3>
+    <p class="muted"><code>src/rate-limit-handling.test.ts:168:11</code></p>
+    <p class="empty">No description available.</p>
 </article>
     </section>
   </section><section id="view-src-renovatepreset-testsupport-ts" class="view" data-view="src/renovatePreset.testSupport.ts" hidden>

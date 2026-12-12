@@ -18,7 +18,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v0.3.21",
+      "value": "v0.3.22",
       "color": "cb3837"
     },
     {
@@ -167,6 +167,12 @@
       "exports": []
     },
     {
+      "path": "src/package-release-consumer-filter.test.ts",
+      "isEntrypoint": false,
+      "dependencies": [],
+      "exports": []
+    },
+    {
       "path": "src/package-release-rollout.test.ts",
       "isEntrypoint": false,
       "dependencies": [],
@@ -178,6 +184,12 @@
       "dependencies": [
         "src/renovatePreset.testSupport.ts"
       ],
+      "exports": []
+    },
+    {
+      "path": "src/rate-limit-handling.test.ts",
+      "isEntrypoint": false,
+      "dependencies": [],
       "exports": []
     },
     {
@@ -249,6 +261,50 @@
       }
     },
     {
+      "name": "extractBlock",
+      "description": null,
+      "see": [],
+      "security": [],
+      "sourceLocation": {
+        "filePath": "src/package-release-consumer-filter.test.ts",
+        "line": 11,
+        "column": 7
+      }
+    },
+    {
+      "name": "rejection",
+      "description": null,
+      "see": [],
+      "security": [],
+      "sourceLocation": {
+        "filePath": "src/package-release-consumer-filter.test.ts",
+        "line": 20,
+        "column": 7
+      }
+    },
+    {
+      "name": "createFilterGithub",
+      "description": null,
+      "see": [],
+      "security": [],
+      "sourceLocation": {
+        "filePath": "src/package-release-consumer-filter.test.ts",
+        "line": 38,
+        "column": 7
+      }
+    },
+    {
+      "name": "runConsumerFilter",
+      "description": null,
+      "see": [],
+      "security": [],
+      "sourceLocation": {
+        "filePath": "src/package-release-consumer-filter.test.ts",
+        "line": 65,
+        "column": 7
+      }
+    },
+    {
       "name": "readReleaseForceConfig",
       "description": "Parse the final exact-package rollout rules from the managed workflow fixture.",
       "see": [],
@@ -257,6 +313,138 @@
         "filePath": "src/package-release-rollout.test.ts",
         "line": 159,
         "column": 1
+      }
+    },
+    {
+      "name": "extractBlock",
+      "description": null,
+      "see": [],
+      "security": [],
+      "sourceLocation": {
+        "filePath": "src/rate-limit-handling.test.ts",
+        "line": 10,
+        "column": 7
+      }
+    },
+    {
+      "name": "createWrapper",
+      "description": null,
+      "see": [],
+      "security": [],
+      "sourceLocation": {
+        "filePath": "src/rate-limit-handling.test.ts",
+        "line": 26,
+        "column": 7
+      }
+    },
+    {
+      "name": "httpError",
+      "description": null,
+      "see": [],
+      "security": [],
+      "sourceLocation": {
+        "filePath": "src/rate-limit-handling.test.ts",
+        "line": 49,
+        "column": 7
+      }
+    },
+    {
+      "name": "exhausted",
+      "description": null,
+      "see": [],
+      "security": [],
+      "sourceLocation": {
+        "filePath": "src/rate-limit-handling.test.ts",
+        "line": 55,
+        "column": 7
+      }
+    },
+    {
+      "name": "rejection",
+      "description": null,
+      "see": [],
+      "security": [],
+      "sourceLocation": {
+        "filePath": "src/rate-limit-handling.test.ts",
+        "line": 61,
+        "column": 7
+      }
+    },
+    {
+      "name": "request",
+      "description": null,
+      "see": [],
+      "security": [],
+      "sourceLocation": {
+        "filePath": "src/rate-limit-handling.test.ts",
+        "line": 93,
+        "column": 11
+      }
+    },
+    {
+      "name": "request",
+      "description": null,
+      "see": [],
+      "security": [],
+      "sourceLocation": {
+        "filePath": "src/rate-limit-handling.test.ts",
+        "line": 108,
+        "column": 11
+      }
+    },
+    {
+      "name": "request",
+      "description": null,
+      "see": [],
+      "security": [],
+      "sourceLocation": {
+        "filePath": "src/rate-limit-handling.test.ts",
+        "line": 121,
+        "column": 11
+      }
+    },
+    {
+      "name": "secondary",
+      "description": null,
+      "see": [],
+      "security": [],
+      "sourceLocation": {
+        "filePath": "src/rate-limit-handling.test.ts",
+        "line": 134,
+        "column": 11
+      }
+    },
+    {
+      "name": "flaky",
+      "description": null,
+      "see": [],
+      "security": [],
+      "sourceLocation": {
+        "filePath": "src/rate-limit-handling.test.ts",
+        "line": 137,
+        "column": 11
+      }
+    },
+    {
+      "name": "request",
+      "description": null,
+      "see": [],
+      "security": [],
+      "sourceLocation": {
+        "filePath": "src/rate-limit-handling.test.ts",
+        "line": 154,
+        "column": 11
+      }
+    },
+    {
+      "name": "request",
+      "description": null,
+      "see": [],
+      "security": [],
+      "sourceLocation": {
+        "filePath": "src/rate-limit-handling.test.ts",
+        "line": 168,
+        "column": 11
       }
     },
     {
@@ -785,6 +973,60 @@
         "sourcePath": "src/merged-branch-cleanup.test.ts"
       },
       {
+        "fromSymbol": "src/package-release-consumer-filter.test.ts",
+        "toSymbol": "readFileSync",
+        "callExpression": "readFileSync",
+        "sourcePath": "src/package-release-consumer-filter.test.ts"
+      },
+      {
+        "fromSymbol": "runConsumerFilter",
+        "toSymbol": "createFilterGithub",
+        "callExpression": "createFilterGithub",
+        "sourcePath": "src/package-release-consumer-filter.test.ts"
+      },
+      {
+        "fromSymbol": "runConsumerFilter",
+        "toSymbol": "extractBlock",
+        "callExpression": "extractBlock",
+        "sourcePath": "src/package-release-consumer-filter.test.ts"
+      },
+      {
+        "fromSymbol": "runConsumerFilter",
+        "toSymbol": "runInNewContext",
+        "callExpression": "runInNewContext",
+        "sourcePath": "src/package-release-consumer-filter.test.ts"
+      },
+      {
+        "fromSymbol": "src/package-release-consumer-filter.test.ts",
+        "toSymbol": "describe",
+        "callExpression": "describe",
+        "sourcePath": "src/package-release-consumer-filter.test.ts"
+      },
+      {
+        "fromSymbol": "src/package-release-consumer-filter.test.ts",
+        "toSymbol": "test",
+        "callExpression": "test",
+        "sourcePath": "src/package-release-consumer-filter.test.ts"
+      },
+      {
+        "fromSymbol": "src/package-release-consumer-filter.test.ts",
+        "toSymbol": "expect",
+        "callExpression": "expect",
+        "sourcePath": "src/package-release-consumer-filter.test.ts"
+      },
+      {
+        "fromSymbol": "src/package-release-consumer-filter.test.ts",
+        "toSymbol": "runConsumerFilter",
+        "callExpression": "runConsumerFilter",
+        "sourcePath": "src/package-release-consumer-filter.test.ts"
+      },
+      {
+        "fromSymbol": "src/package-release-consumer-filter.test.ts",
+        "toSymbol": "rejection",
+        "callExpression": "rejection",
+        "sourcePath": "src/package-release-consumer-filter.test.ts"
+      },
+      {
         "fromSymbol": "src/package-release-rollout.test.ts",
         "toSymbol": "readFileSync",
         "callExpression": "readFileSync",
@@ -843,6 +1085,114 @@
         "toSymbol": "dependency",
         "callExpression": "dependency",
         "sourcePath": "src/peer-range-policy.test.ts"
+      },
+      {
+        "fromSymbol": "src/rate-limit-handling.test.ts",
+        "toSymbol": "readFileSync",
+        "callExpression": "readFileSync",
+        "sourcePath": "src/rate-limit-handling.test.ts"
+      },
+      {
+        "fromSymbol": "setTimeout",
+        "toSymbol": "callback",
+        "callExpression": "callback",
+        "sourcePath": "src/rate-limit-handling.test.ts"
+      },
+      {
+        "fromSymbol": "createWrapper",
+        "toSymbol": "runInNewContext",
+        "callExpression": "runInNewContext",
+        "sourcePath": "src/rate-limit-handling.test.ts"
+      },
+      {
+        "fromSymbol": "createWrapper",
+        "toSymbol": "extractBlock",
+        "callExpression": "extractBlock",
+        "sourcePath": "src/rate-limit-handling.test.ts"
+      },
+      {
+        "fromSymbol": "exhausted",
+        "toSymbol": "httpError",
+        "callExpression": "httpError",
+        "sourcePath": "src/rate-limit-handling.test.ts"
+      },
+      {
+        "fromSymbol": "src/rate-limit-handling.test.ts",
+        "toSymbol": "describe",
+        "callExpression": "describe",
+        "sourcePath": "src/rate-limit-handling.test.ts"
+      },
+      {
+        "fromSymbol": "src/rate-limit-handling.test.ts",
+        "toSymbol": "test",
+        "callExpression": "test",
+        "sourcePath": "src/rate-limit-handling.test.ts"
+      },
+      {
+        "fromSymbol": "src/rate-limit-handling.test.ts",
+        "toSymbol": "expect",
+        "callExpression": "expect",
+        "sourcePath": "src/rate-limit-handling.test.ts"
+      },
+      {
+        "fromSymbol": "src/rate-limit-handling.test.ts",
+        "toSymbol": "createWrapper",
+        "callExpression": "createWrapper",
+        "sourcePath": "src/rate-limit-handling.test.ts"
+      },
+      {
+        "fromSymbol": "src/rate-limit-handling.test.ts",
+        "toSymbol": "wrapper",
+        "callExpression": "wrapper",
+        "sourcePath": "src/rate-limit-handling.test.ts"
+      },
+      {
+        "fromSymbol": "src/rate-limit-handling.test.ts",
+        "toSymbol": "httpError",
+        "callExpression": "httpError",
+        "sourcePath": "src/rate-limit-handling.test.ts"
+      },
+      {
+        "fromSymbol": "src/rate-limit-handling.test.ts",
+        "toSymbol": "rejection",
+        "callExpression": "rejection",
+        "sourcePath": "src/rate-limit-handling.test.ts"
+      },
+      {
+        "fromSymbol": "request",
+        "toSymbol": "exhausted",
+        "callExpression": "exhausted",
+        "sourcePath": "src/rate-limit-handling.test.ts"
+      },
+      {
+        "fromSymbol": "src/rate-limit-handling.test.ts",
+        "toSymbol": "exhausted",
+        "callExpression": "exhausted",
+        "sourcePath": "src/rate-limit-handling.test.ts"
+      },
+      {
+        "fromSymbol": "secondary",
+        "toSymbol": "httpError",
+        "callExpression": "httpError",
+        "sourcePath": "src/rate-limit-handling.test.ts"
+      },
+      {
+        "fromSymbol": "flaky",
+        "toSymbol": "secondary",
+        "callExpression": "secondary",
+        "sourcePath": "src/rate-limit-handling.test.ts"
+      },
+      {
+        "fromSymbol": "src/rate-limit-handling.test.ts",
+        "toSymbol": "secondary",
+        "callExpression": "secondary",
+        "sourcePath": "src/rate-limit-handling.test.ts"
+      },
+      {
+        "fromSymbol": "request",
+        "toSymbol": "httpError",
+        "callExpression": "httpError",
+        "sourcePath": "src/rate-limit-handling.test.ts"
       },
       {
         "fromSymbol": "src/reconciliation-workflow.test.ts",
