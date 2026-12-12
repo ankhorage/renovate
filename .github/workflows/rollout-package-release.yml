@@ -145,13 +145,22 @@ jobs:
               );
             }
 
+            const rootConfig = JSON.parse(fs.readFileSync('default.json', 'utf8'));
+            const ignoredPathSegments = new Set(
+              rootConfig.ignorePaths
+                .map((pattern) => /^\*\*\/([^*/]+)\/\*\*$/u.exec(pattern)?.[1])
+                .filter((segment) => segment !== undefined),
+            );
+
             const candidateRepositories = registry.repositories.filter(
               (repository) => repository !== sourceRepository,
             );
             const readyRepositories = [];
             const waitingRepositories = [];
+            const skippedRepositories = [];
             for (const repository of candidateRepositories) {
               const [owner, repo] = repository.split('/');
+              let managedWorkflow = '';
               try {
                 const { data } = await github.rest.repos.getContent({
                   owner,
@@ -161,7 +170,7 @@ jobs:
                 if (Array.isArray(data) || data.type !== 'file' || !data.content) {
                   throw new Error('The managed Renovate workflow is not a readable file.');
                 }
-                const managedWorkflow = Buffer.from(data.content, 'base64').toString('utf8');
+                managedWorkflow = Buffer.from(data.content, 'base64').toString('utf8');
                 if (
                   !managedWorkflow.includes(
                     "github.event.pull_request.user.login == 'ankhorage-renovate-sync[bot]'",
@@ -170,11 +179,78 @@ jobs:
                   waitingRepositories.push(repository);
                   continue;
                 }
-                readyRepositories.push(repository);
               } catch (error) {
                 core.warning('Skipping ' + repository + ': ' + error.message);
                 waitingRepositories.push(repository);
+                continue;
               }
+
+              // consumer-filter:start
+              // Renovate cannot update a package that a repository does not declare, so a
+              // full Renovate run against a non-consumer only spends shared App API budget.
+              // Renovate releases propagate through the immutable workflow pin, which the
+              // canonical custom manager tracks, rather than through package.json.
+              const consumesRenovateWorkflow =
+                packageName === '@ankhorage/renovate' &&
+                /uses:\s+ankhorage\/renovate\/\.github\/workflows\/changeset\.yml@[0-9a-f]{40}\s+#\s+renovate:\s+workflow=v\d+\.\d+\.\d+/u.test(
+                  managedWorkflow,
+                );
+              let manifest = null;
+              if (!consumesRenovateWorkflow) {
+                try {
+                  const { data } = await github.rest.repos.getContent({
+                    owner,
+                    repo,
+                    path: 'package.json',
+                  });
+                  if (Array.isArray(data) || data.type !== 'file' || !data.content) {
+                    throw new Error('package.json is not a readable file.');
+                  }
+                  manifest = JSON.parse(Buffer.from(data.content, 'base64').toString('utf8'));
+                } catch (error) {
+                  if (error.status !== 404) throw error;
+                }
+              }
+              let declaresPackage =
+                consumesRenovateWorkflow ||
+                (manifest !== null &&
+                  [
+                    'dependencies',
+                    'devDependencies',
+                    'optionalDependencies',
+                    'peerDependencies',
+                    'overrides',
+                    'resolutions',
+                  ].some((section) =>
+                    JSON.stringify(manifest[section] ?? {}).includes(
+                      JSON.stringify(packageName) + ':',
+                    ),
+                  ));
+              if (!declaresPackage) {
+                // Renovate also manages nested package manifests outside npm workspaces, so
+                // keep a repository that has any of them. One tree read bounds the cost; a
+                // truncated tree cannot prove absence and is kept.
+                const { data: tree } = await github.rest.git.getTree({
+                  owner,
+                  repo,
+                  tree_sha: 'HEAD',
+                  recursive: 'true',
+                });
+                declaresPackage =
+                  tree.truncated === true ||
+                  tree.tree.some(
+                    (entry) =>
+                      entry.type === 'blob' &&
+                      /^.+\/package\.json$/u.test(entry.path) &&
+                      !entry.path.split('/').some((segment) => ignoredPathSegments.has(segment)),
+                  );
+              }
+              if (!declaresPackage) {
+                skippedRepositories.push(repository);
+                continue;
+              }
+              // consumer-filter:end
+              readyRepositories.push(repository);
             }
 
             core.notice(
@@ -182,6 +258,8 @@ jobs:
                 readyRepositories.length +
                 '; awaiting the one-time workflow bootstrap: ' +
                 waitingRepositories.length +
+                '; not declaring the package: ' +
+                skippedRepositories.length +
                 '.',
             );
             core.setOutput('has_repositories', String(readyRepositories.length > 0));

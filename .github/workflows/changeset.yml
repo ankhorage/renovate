@@ -646,6 +646,60 @@ jobs:
         with:
           github-token: ${{ steps.renovate-sync-token.outputs.token }}
           script: |
+            // rate-limit-handler:start
+            const rateLimitWaitBudgetMs = 15 * 60 * 1000;
+            let rateLimitWaitedMs = 0;
+            github.hook.wrap('request', async (request, options) => {
+              try {
+                return await request(options);
+              } catch (error) {
+                const headers = error.response?.headers ?? {};
+                const apiMessage = String(error.response?.data?.message ?? '');
+                const limited = error.status === 403 || error.status === 429;
+                const primaryExhausted = limited && String(headers['x-ratelimit-remaining']) === '0';
+                const retryAfterMs = Number(headers['retry-after']) * 1000;
+                const validRetryAfter = Number.isFinite(retryAfterMs) && retryAfterMs > 0;
+                const secondaryLimited =
+                  limited &&
+                  (/secondary rate limit/iu.test(apiMessage) ||
+                    (error.status === 429 && validRetryAfter));
+                if (!primaryExhausted && !secondaryLimited) throw error;
+
+                const resetAtMs = Number(headers['x-ratelimit-reset']) * 1000;
+                // Honor every applicable requirement: the longer of the primary reset and Retry-After.
+                const waitMs = Math.max(
+                  primaryExhausted ? resetAtMs - Date.now() + 1000 : 0,
+                  validRetryAfter ? retryAfterMs : 0,
+                  primaryExhausted || validRetryAfter ? 0 : 60000,
+                );
+                if (
+                  !Number.isFinite(waitMs) ||
+                  waitMs > rateLimitWaitBudgetMs - rateLimitWaitedMs
+                ) {
+                  throw new Error(
+                    'GitHub API rate limit is exhausted' +
+                      (Number.isFinite(resetAtMs)
+                        ? ' until ' + new Date(resetAtMs).toISOString()
+                        : '') +
+                      '; not waiting beyond the bounded rate-limit budget. Re-run this job after the reset.',
+                    { cause: error },
+                  );
+                }
+                core.warning(
+                  'GitHub API rate limit reached; waiting ' +
+                    Math.ceil(Math.max(waitMs, 0) / 1000) +
+                    's before one retry of ' +
+                    options.method +
+                    ' ' +
+                    options.url +
+                    '.',
+                );
+                rateLimitWaitedMs += Math.max(waitMs, 0);
+                await new Promise((resolve) => setTimeout(resolve, Math.max(waitMs, 0)));
+                return request(options);
+              }
+            });
+            // rate-limit-handler:end
             const crypto = require('node:crypto');
             const fs = require('node:fs');
             const pullNumber = context.payload.pull_request?.number;
