@@ -127,7 +127,7 @@ describe('consumer workflow updates', () => {
     const [workflowManager] = consumerPreset.customManagers ?? [];
     expect(workflowManager).toMatchObject({
       autoReplaceStringTemplate:
-        'uses: ankhorage/renovate/.github/workflows/changeset.yml@{{{newDigest}}} # renovate: workflow=v{{{newValue}}}',
+        'uses: ankhorage/renovate/.github/workflows/changeset.yml@{{{newDigest}}} # renovate: workflow={{{newValue}}}',
       customType: 'regex',
       datasourceTemplate: 'github-tags',
       depNameTemplate: 'ankhorage/renovate',
@@ -150,6 +150,7 @@ describe('consumer workflow updates', () => {
     expect(matcher.test('uses: actions/checkout@b7305e8f17f9b07238f6b827bbc9f866fd498a0f')).toBe(
       false,
     );
+    expect(matcher.test(currentWorkflow.replace('workflow=v', 'workflow='))).toBe(false);
     expect(matcher.test('uses: ankhorage/renovate/.github/workflows/changeset.yml@main')).toBe(
       false,
     );
@@ -159,6 +160,23 @@ describe('consumer workflow updates', () => {
           '1721d245371e879301d7a2e5299d1c5790d97459 # renovate: workflow=main',
       ),
     ).toBe(false);
+  });
+});
+
+describe('consumer workflow tag resolution', () => {
+  test('captures the published v-prefixed tag so Renovate resolves the new digest', () => {
+    const [workflowManager] = consumerPreset.customManagers ?? [];
+    const matcher = new RegExp(workflowManager?.matchStrings[0] ?? '');
+    const match = matcher.exec(
+      'uses: ankhorage/renovate/.github/workflows/changeset.yml@' +
+        'be412c4bede867eaa5fe0a1ae43c19d89bdabbad # renovate: workflow=v0.3.20',
+    );
+
+    // Renovate strips the prefix from newValue when currentValue omits it, and then looks up a
+    // tag that does not exist (the published tags are v-prefixed), which loses the digest.
+    expect(match?.groups?.currentValue).toBe('v0.3.20');
+    expect(match?.groups?.currentDigest).toBe('be412c4bede867eaa5fe0a1ae43c19d89bdabbad');
+    expect(workflowManager?.autoReplaceStringTemplate).not.toContain('workflow=v{{{');
   });
 });
 
