@@ -405,12 +405,51 @@ jobs:
           permission-pull-requests: write
           permission-workflows: write
 
+      - name: Compose the exact-release Renovate rules on the canonical policy
+        id: release-rules
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          ROLLOUT_PACKAGE_NAME: ${{ needs.validate.outputs.package_name }}
+          ROLLOUT_VERSION: ${{ needs.validate.outputs.version }}
+          TARGET_REPOSITORY: ${{ matrix.repository }}
+        with:
+          script: |
+            const fs = require('node:fs');
+            // Renovate's force option replaces packageRules wholesale, so the canonical rules
+            // (grouping, ownership, safety exceptions) are carried into the forced list first.
+            const readRules = (file) => JSON.parse(fs.readFileSync(file, 'utf8')).packageRules;
+            const canonicalRules = [
+              ...readRules('default.json'),
+              ...(process.env.TARGET_REPOSITORY === 'ankhorage/devtools'
+                ? readRules('devtools-owner.json')
+                : []),
+            ];
+            const forced = {
+              pruneStaleBranches: false,
+              packageRules: [
+                ...canonicalRules,
+                { matchDatasources: ['npm'], matchPackageNames: ['*'], enabled: false },
+                {
+                  matchDatasources: ['npm'],
+                  matchPackageNames: [process.env.ROLLOUT_PACKAGE_NAME],
+                  enabled: true,
+                  labels: ['dependencies', 'renovate:automerge'],
+                  rangeStrategy: 'bump',
+                  automerge: true,
+                  automergeType: 'pr',
+                  platformAutomerge: true,
+                  allowedVersions: process.env.ROLLOUT_VERSION,
+                  recreateWhen: 'always',
+                },
+              ],
+            };
+            core.setOutput('config', JSON.stringify(forced));
+
       - name: Run Renovate immediately for the released package
         env:
           RENOVATE_AUTODISCOVER: 'false'
           RENOVATE_ONBOARDING: 'false'
-          RENOVATE_FORCE: >-
-            {"pruneStaleBranches":false,"packageRules":[{"matchDatasources":["npm"],"matchPackageNames":["*"],"enabled":false},{"matchDatasources":["npm"],"matchPackageNames":["${{ needs.validate.outputs.package_name }}"],"enabled":true,"labels":["dependencies","renovate:automerge"],"rangeStrategy":"bump","automerge":true,"automergeType":"pr","platformAutomerge":true,"allowedVersions":"${{ needs.validate.outputs.version }}","recreateWhen":"always"}]}
+          RENOVATE_FORCE: ${{ steps.release-rules.outputs.config }}
           RENOVATE_PLATFORM: github
           RENOVATE_PR_HOURLY_LIMIT: '0'
           RENOVATE_REPOSITORIES: ${{ matrix.repository }}
@@ -420,4 +459,16 @@ jobs:
           ROLLOUT_VERSION: ${{ needs.validate.outputs.version }}
         run: |
           echo "Rolling out exactly $ROLLOUT_PACKAGE_NAME@$ROLLOUT_VERSION to $RENOVATE_REPOSITORIES"
+          bun x renovate
+
+      - name: Prune superseded Renovate branches with the canonical policy
+        env:
+          RENOVATE_AUTODISCOVER: 'false'
+          RENOVATE_ONBOARDING: 'false'
+          RENOVATE_PLATFORM: github
+          RENOVATE_REPOSITORIES: ${{ matrix.repository }}
+          RENOVATE_REQUIRE_CONFIG: required
+          RENOVATE_TOKEN: ${{ steps.rollout-app-token.outputs.token }}
+        run: |
+          echo "Pruning Renovate branches superseded by the canonical grouping in $RENOVATE_REPOSITORIES"
           bun x renovate

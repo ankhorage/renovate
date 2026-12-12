@@ -1,4 +1,6 @@
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { runInNewContext } from 'node:vm';
 
 import { describe, expect, test } from 'bun:test';
 
@@ -108,37 +110,6 @@ describe('package release rollout execution', () => {
     expect(workflow).toContain("Wait for this repository's compatible immutable Renovate workflow");
   });
 
-  test('guarantees the exact released package while retaining canonical grouping', () => {
-    const forcedConfig = readReleaseForceConfig('@ankhorage/apm', '0.8.9');
-
-    expect(forcedConfig.pruneStaleBranches).toBe(false);
-    expect(forcedConfig.packageRules).toEqual([
-      {
-        matchDatasources: ['npm'],
-        matchPackageNames: ['*'],
-        enabled: false,
-      },
-      {
-        matchDatasources: ['npm'],
-        matchPackageNames: ['@ankhorage/apm'],
-        enabled: true,
-        labels: ['dependencies', 'renovate:automerge'],
-        rangeStrategy: 'bump',
-        automerge: true,
-        automergeType: 'pr',
-        platformAutomerge: true,
-        allowedVersions: '0.8.9',
-        recreateWhen: 'always',
-      },
-    ]);
-    expect(workflow).toContain("RENOVATE_PR_HOURLY_LIMIT: '0'");
-    expect(workflow).toContain('id: rollout-app-token');
-    expect(workflow).toContain('RENOVATE_TOKEN: ${{ steps.rollout-app-token.outputs.token }}');
-    expect(workflow).toContain('bun x renovate');
-    expect(workflow).not.toContain('git push');
-    expect(workflow).not.toContain('pulls.create');
-  });
-
   test('serializes releases per package without cancelling an in-flight rollout', () => {
     expect(workflow).toContain(
       'group: package-release-rollout-${{ github.event.client_payload.package_name || inputs.package_name }}',
@@ -149,43 +120,117 @@ describe('package release rollout execution', () => {
   });
 });
 
+describe('package release rollout rule composition', () => {
+  test('guarantees the exact released package while retaining canonical grouping', () => {
+    const forcedConfig = readReleaseForceConfig('@ankhorage/devtools', '2.18.0', 'ankhorage/zora');
+    const canonicalRules = readCanonicalRules('default.json');
+
+    expect(forcedConfig.pruneStaleBranches).toBe(false);
+    expect(forcedConfig.packageRules.slice(0, canonicalRules.length)).toEqual(canonicalRules);
+    expect(forcedConfig.packageRules.slice(canonicalRules.length)).toEqual([
+      {
+        matchDatasources: ['npm'],
+        matchPackageNames: ['*'],
+        enabled: false,
+      },
+      {
+        matchDatasources: ['npm'],
+        matchPackageNames: ['@ankhorage/devtools'],
+        enabled: true,
+        labels: ['dependencies', 'renovate:automerge'],
+        rangeStrategy: 'bump',
+        automerge: true,
+        automergeType: 'pr',
+        platformAutomerge: true,
+        allowedVersions: '2.18.0',
+        recreateWhen: 'always',
+      },
+    ]);
+    expect(forcedConfig.packageRules.at(-1)).not.toHaveProperty('groupName');
+    expect(JSON.stringify(canonicalRules)).toContain('ankhorage-cli-and-devtools-toolchain');
+    expect(workflow).toContain('RENOVATE_FORCE: ${{ steps.release-rules.outputs.config }}');
+    expect(workflow).toContain("RENOVATE_PR_HOURLY_LIMIT: '0'");
+    expect(workflow).toContain('id: rollout-app-token');
+    expect(workflow).toContain('RENOVATE_TOKEN: ${{ steps.rollout-app-token.outputs.token }}');
+    expect(workflow).toContain('bun x renovate');
+    expect(workflow).not.toContain('git push');
+    expect(workflow).not.toContain('pulls.create');
+  });
+});
+
+describe('package release rollout owner rules and pruning', () => {
+  test('adds the Devtools owner rules only for the Devtools repository', () => {
+    const ownerRules = readCanonicalRules('devtools-owner.json');
+    const ownerConfig = readReleaseForceConfig('@ankhorage/apm', '0.8.9', 'ankhorage/devtools');
+    const consumerConfig = readReleaseForceConfig('@ankhorage/apm', '0.8.9', 'ankhorage/zora');
+
+    expect(ownerRules.length).toBeGreaterThan(0);
+    expect(JSON.stringify(ownerConfig.packageRules)).toContain('Devtools-owned toolchain');
+    expect(JSON.stringify(consumerConfig.packageRules)).not.toContain('Devtools-owned toolchain');
+  });
+
+  test('prunes branches superseded by the canonical grouping after the forced run', () => {
+    const forcedRun = workflow.indexOf('- name: Run Renovate immediately for the released package');
+    const pruneRun = workflow.indexOf(
+      '- name: Prune superseded Renovate branches with the canonical policy',
+    );
+    const pruneStep = workflow.slice(pruneRun);
+
+    expect(forcedRun).toBeGreaterThan(-1);
+    expect(pruneRun).toBeGreaterThan(forcedRun);
+    expect(pruneStep).toContain('RENOVATE_TOKEN: ${{ steps.rollout-app-token.outputs.token }}');
+    expect(pruneStep).toContain('bun x renovate');
+    expect(pruneStep).not.toContain('RENOVATE_FORCE');
+    expect(pruneStep).not.toContain('pruneStaleBranches');
+  });
+});
+
 type ReleasePackageRule = Readonly<Record<string, unknown>>;
 type ReleaseForceConfig = Readonly<{
-  packageRules: readonly ReleasePackageRule[];
+  packageRules: ReleasePackageRule[];
   pruneStaleBranches: boolean;
 }>;
 
-/*** Parse the final exact-package rollout rules from the managed workflow fixture. */
-function readReleaseForceConfig(packageName: string, version: string): ReleaseForceConfig {
-  const stepMarker = '- name: Run Renovate immediately for the released package';
-  const stepStart = workflow.indexOf(stepMarker);
-  if (stepStart < 0) {
-    throw new Error('Package rollout workflow does not declare the final package update step.');
+/*** Read the package rules declared by one canonical preset file. */
+function readCanonicalRules(file: string): ReleasePackageRule[] {
+  const preset: unknown = JSON.parse(readFileSync(new URL(`../${file}`, import.meta.url), 'utf8'));
+  if (typeof preset !== 'object' || preset === null || !('packageRules' in preset)) {
+    throw new Error(`${file} does not declare package rules.`);
   }
-  const marker = 'RENOVATE_FORCE: >-\n            ';
-  const start = workflow.indexOf(marker, stepStart);
-  if (start < 0) {
-    throw new Error('Package rollout workflow does not declare a forced exact-package rule.');
+  return preset.packageRules as ReleasePackageRule[];
+}
+
+/*** Run the managed rule-composition step with the given rollout inputs and return its forced config. */
+function readReleaseForceConfig(
+  packageName: string,
+  version: string,
+  targetRepository: string,
+): ReleaseForceConfig {
+  const stepStart = workflow.indexOf('- name: Compose the exact-release Renovate rules');
+  const scriptMarker = 'script: |\n';
+  const scriptStart = workflow.indexOf(scriptMarker, stepStart);
+  if (stepStart < 0 || scriptStart < 0) {
+    throw new Error('Package rollout workflow does not compose the exact-release rules.');
   }
-  const rendered = workflow
-    .slice(start + marker.length)
-    .split('\n', 1)[0]
-    ?.replace('${{ needs.validate.outputs.package_name }}', packageName)
-    .replace('${{ needs.validate.outputs.version }}', version);
-  if (!rendered) throw new Error('Package rollout package rules are empty.');
-  const forcedConfig: unknown = JSON.parse(rendered);
-  if (
-    typeof forcedConfig !== 'object' ||
-    forcedConfig === null ||
-    !('pruneStaleBranches' in forcedConfig) ||
-    forcedConfig.pruneStaleBranches !== false ||
-    !('packageRules' in forcedConfig) ||
-    !Array.isArray(forcedConfig.packageRules) ||
-    forcedConfig.packageRules.length !== 2
-  ) {
-    throw new Error(
-      'Package rollout must preserve unrelated Renovate branches while updating only the exact released package.',
-    );
-  }
-  return forcedConfig as ReleaseForceConfig;
+  const scriptEnd = workflow.indexOf('\n\n      - name:', scriptStart);
+  const script = workflow
+    .slice(scriptStart + scriptMarker.length, scriptEnd)
+    .split('\n')
+    .map((line) => line.slice(12))
+    .join('\n');
+  const outputs = new Map<string, string>();
+  runInNewContext(`(function () {\n${script}\n})();`, {
+    require: createRequire(import.meta.url),
+    process: {
+      env: {
+        ROLLOUT_PACKAGE_NAME: packageName,
+        ROLLOUT_VERSION: version,
+        TARGET_REPOSITORY: targetRepository,
+      },
+    },
+    core: { setOutput: (name: string, value: string) => outputs.set(name, value) },
+  });
+  const config = outputs.get('config');
+  if (!config) throw new Error('Package rollout rule composition produced no config.');
+  return JSON.parse(config) as ReleaseForceConfig;
 }
