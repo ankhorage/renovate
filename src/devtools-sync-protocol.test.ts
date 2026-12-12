@@ -71,8 +71,7 @@ describe('Devtools sync protocol rollout orchestration', () => {
     expect(workflow).not.toContain('\n  prepare-protocol:');
     expect(rollout).toContain('fail-fast: false');
     expect(rollout).toContain('RENOVATE_REPOSITORIES: ${{ matrix.repository }}');
-    expect(rollout).toContain('ROLLOUT_PACKAGE_NAME: ${{ needs.validate.outputs.package_name }}');
-    expect(rollout).toContain('matchPackageNames: [process.env.ROLLOUT_PACKAGE_NAME]');
+    expect(rollout).toContain('"matchPackageNames":["${{ needs.validate.outputs.package_name }}"]');
     expect(workflow).not.toContain('for (const repository of repositories)');
   });
 

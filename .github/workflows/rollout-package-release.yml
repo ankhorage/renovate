@@ -405,49 +405,12 @@ jobs:
           permission-pull-requests: write
           permission-workflows: write
 
-      - name: Compose the exact-release Renovate rules on the canonical policy
-        id: release-rules
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
-        env:
-          ROLLOUT_PACKAGE_NAME: ${{ needs.validate.outputs.package_name }}
-          ROLLOUT_VERSION: ${{ needs.validate.outputs.version }}
-          TARGET_REPOSITORY: ${{ matrix.repository }}
-        with:
-          script: |
-            const fs = require('node:fs');
-            // Renovate's force option replaces packageRules wholesale, so the canonical rules
-            // (grouping, ownership, safety exceptions) are carried into the forced list.
-            const readRules = (file) => JSON.parse(fs.readFileSync(file, 'utf8')).packageRules;
-            const canonicalRules = [
-              ...readRules('default.json'),
-              ...(process.env.TARGET_REPOSITORY === 'ankhorage/devtools'
-                ? readRules('devtools-owner.json')
-                : []),
-            ];
-            // The exact-release rule leads so every later canonical restriction (disabled
-            // packages, version limits, repository ownership) still overrides it instead of
-            // being bypassed. Everything but the released package is switched off last, for
-            // every datasource, so the canonical workflow-pin rules cannot widen the rollout.
-            const forced = {
-              pruneStaleBranches: false,
-              packageRules: [
-                {
-                  matchDatasources: ['npm'],
-                  matchPackageNames: [process.env.ROLLOUT_PACKAGE_NAME],
-                  allowedVersions: process.env.ROLLOUT_VERSION,
-                  recreateWhen: 'always',
-                },
-                ...canonicalRules,
-                { matchPackageNames: ['*', '!' + process.env.ROLLOUT_PACKAGE_NAME], enabled: false },
-              ],
-            };
-            core.setOutput('config', JSON.stringify(forced));
-
       - name: Run Renovate immediately for the released package
         env:
           RENOVATE_AUTODISCOVER: 'false'
           RENOVATE_ONBOARDING: 'false'
-          RENOVATE_FORCE: ${{ steps.release-rules.outputs.config }}
+          RENOVATE_FORCE: >-
+            {"pruneStaleBranches":false,"packageRules":[{"matchDatasources":["npm"],"matchPackageNames":["*"],"enabled":false},{"matchDatasources":["npm"],"matchPackageNames":["${{ needs.validate.outputs.package_name }}"],"enabled":true,"labels":["dependencies","renovate:automerge"],"rangeStrategy":"bump","automerge":true,"automergeType":"pr","platformAutomerge":true,"allowedVersions":"${{ needs.validate.outputs.version }}","recreateWhen":"always"}]}
           RENOVATE_PLATFORM: github
           RENOVATE_PR_HOURLY_LIMIT: '0'
           RENOVATE_REPOSITORIES: ${{ matrix.repository }}
