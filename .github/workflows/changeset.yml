@@ -657,14 +657,18 @@ jobs:
                 const apiMessage = String(error.response?.data?.message ?? '');
                 const limited = error.status === 403 || error.status === 429;
                 const primaryExhausted = limited && String(headers['x-ratelimit-remaining']) === '0';
-                const secondaryLimited = limited && /secondary rate limit/iu.test(apiMessage);
+                const retryAfterMs = Number(headers['retry-after']) * 1000;
+                const validRetryAfter = Number.isFinite(retryAfterMs) && retryAfterMs > 0;
+                const secondaryLimited =
+                  limited &&
+                  (/secondary rate limit/iu.test(apiMessage) ||
+                    (error.status === 429 && validRetryAfter));
                 if (!primaryExhausted && !secondaryLimited) throw error;
 
                 const resetAtMs = Number(headers['x-ratelimit-reset']) * 1000;
-                const retryAfterMs = Number(headers['retry-after']) * 1000;
                 const waitMs = primaryExhausted
                   ? resetAtMs - Date.now() + 1000
-                  : Number.isFinite(retryAfterMs) && retryAfterMs > 0
+                  : validRetryAfter
                     ? retryAfterMs
                     : 60000;
                 if (

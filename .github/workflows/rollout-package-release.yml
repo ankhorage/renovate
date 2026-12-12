@@ -153,6 +153,7 @@ jobs:
             const skippedRepositories = [];
             for (const repository of candidateRepositories) {
               const [owner, repo] = repository.split('/');
+              let managedWorkflow = '';
               try {
                 const { data } = await github.rest.repos.getContent({
                   owner,
@@ -162,7 +163,7 @@ jobs:
                 if (Array.isArray(data) || data.type !== 'file' || !data.content) {
                   throw new Error('The managed Renovate workflow is not a readable file.');
                 }
-                const managedWorkflow = Buffer.from(data.content, 'base64').toString('utf8');
+                managedWorkflow = Buffer.from(data.content, 'base64').toString('utf8');
                 if (
                   !managedWorkflow.includes(
                     "github.event.pull_request.user.login == 'ankhorage-renovate-sync[bot]'",
@@ -180,35 +181,45 @@ jobs:
               // consumer-filter:start
               // Renovate cannot update a package that a repository does not declare, so a
               // full Renovate run against a non-consumer only spends shared App API budget.
+              // Renovate releases propagate through the immutable workflow pin, which the
+              // canonical custom manager tracks, rather than through package.json.
+              const consumesRenovateWorkflow =
+                packageName === '@ankhorage/renovate' &&
+                /uses:\s+ankhorage\/renovate\/\.github\/workflows\/changeset\.yml@[0-9a-f]{40}\s+#\s+renovate:\s+workflow=v\d+\.\d+\.\d+/u.test(
+                  managedWorkflow,
+                );
               let manifest = null;
-              try {
-                const { data } = await github.rest.repos.getContent({
-                  owner,
-                  repo,
-                  path: 'package.json',
-                });
-                if (Array.isArray(data) || data.type !== 'file' || !data.content) {
-                  throw new Error('package.json is not a readable file.');
+              if (!consumesRenovateWorkflow) {
+                try {
+                  const { data } = await github.rest.repos.getContent({
+                    owner,
+                    repo,
+                    path: 'package.json',
+                  });
+                  if (Array.isArray(data) || data.type !== 'file' || !data.content) {
+                    throw new Error('package.json is not a readable file.');
+                  }
+                  manifest = JSON.parse(Buffer.from(data.content, 'base64').toString('utf8'));
+                } catch (error) {
+                  if (error.status !== 404) throw error;
                 }
-                manifest = JSON.parse(Buffer.from(data.content, 'base64').toString('utf8'));
-              } catch (error) {
-                if (error.status !== 404) throw error;
               }
               const declaresPackage =
-                manifest !== null &&
-                (manifest.workspaces !== undefined ||
-                  [
-                    'dependencies',
-                    'devDependencies',
-                    'optionalDependencies',
-                    'peerDependencies',
-                    'overrides',
-                    'resolutions',
-                  ].some((section) =>
-                    JSON.stringify(manifest[section] ?? {}).includes(
-                      JSON.stringify(packageName) + ':',
-                    ),
-                  ));
+                consumesRenovateWorkflow ||
+                (manifest !== null &&
+                  (manifest.workspaces !== undefined ||
+                    [
+                      'dependencies',
+                      'devDependencies',
+                      'optionalDependencies',
+                      'peerDependencies',
+                      'overrides',
+                      'resolutions',
+                    ].some((section) =>
+                      JSON.stringify(manifest[section] ?? {}).includes(
+                        JSON.stringify(packageName) + ':',
+                      ),
+                    )));
               if (!declaresPackage) {
                 skippedRepositories.push(repository);
                 continue;

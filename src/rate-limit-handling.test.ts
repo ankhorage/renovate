@@ -152,7 +152,40 @@ describe('commit job rate-limit bounds', () => {
   });
 });
 
-const runConsumerFilter = (manifest: unknown, status?: number): Promise<boolean> => {
+describe('commit job Retry-After handling', () => {
+  test('treats 429 with a valid Retry-After as limited without a secondary-limit message', async () => {
+    const { delays, wrapper } = createWrapper();
+    let calls = 0;
+    const request: Request = () => {
+      calls += 1;
+      return calls === 1
+        ? Promise.reject(httpError(429, { 'retry-after': '30' }, 'Too many requests'))
+        : Promise.resolve('ok');
+    };
+    expect(await wrapper(request, options)).toBe('ok');
+    expect(calls).toBe(2);
+    expect(delays).toEqual([30_000]);
+  });
+
+  test('does not treat 429 without a valid Retry-After, or 403 permission errors, as limits', async () => {
+    const { delays, wrapper } = createWrapper();
+    for (const failure of [
+      httpError(429, {}, 'Too many requests'),
+      httpError(429, { 'retry-after': 'soon' }, 'Too many requests'),
+      httpError(403, { 'retry-after': '30' }, 'Resource not accessible by integration'),
+    ]) {
+      expect(await rejection(wrapper(() => Promise.reject(failure), options))).toBe(failure);
+    }
+    expect(delays).toEqual([]);
+  });
+});
+
+const runConsumerFilter = (
+  manifest: unknown,
+  status?: number,
+  managedWorkflow = '',
+  packageName = '@ankhorage/devtools',
+): Promise<boolean> => {
   const sandbox = {
     Array,
     Buffer,
@@ -174,8 +207,9 @@ const runConsumerFilter = (manifest: unknown, status?: number): Promise<boolean>
         },
       },
     },
+    managedWorkflow,
     owner: 'ankhorage',
-    packageName: '@ankhorage/devtools',
+    packageName,
     repo: 'zora',
     repository: 'ankhorage/zora',
     skippedRepositories: [] as string[],
@@ -209,6 +243,33 @@ describe('package rollout consumer filter', () => {
     );
     expect(await runConsumerFilter({ dependencies: { react: '^19.0.0' } })).toBe(false);
     expect(await runConsumerFilter({}, 404)).toBe(false);
+  });
+
+  test('keeps repositories pinning the Renovate workflow for Renovate releases', async () => {
+    const renovate = '@ankhorage/renovate';
+    const pinned = `jobs:
+  renovate:
+    uses: ankhorage/renovate/.github/workflows/changeset.yml@${'a'.repeat(40)} # renovate: workflow=v1.2.3
+`;
+    expect(await runConsumerFilter({}, 404, pinned, renovate)).toBe(true);
+    expect(
+      await runConsumerFilter({ dependencies: { react: '^19.0.0' } }, undefined, pinned, renovate),
+    ).toBe(true);
+  });
+
+  test('applies normal package filtering when the workflow pin is not for a Renovate release', async () => {
+    const renovate = '@ankhorage/renovate';
+    const pinned = `uses: ankhorage/renovate/.github/workflows/changeset.yml@${'a'.repeat(40)} # renovate: workflow=v1.2.3`;
+    expect(await runConsumerFilter({}, 404, pinned)).toBe(false);
+    expect(
+      await runConsumerFilter(
+        {},
+        404,
+        'uses: ankhorage/renovate/.github/workflows/changeset.yml@main',
+        renovate,
+      ),
+    ).toBe(false);
+    expect(await runConsumerFilter({}, 404, '', renovate)).toBe(false);
   });
 
   test('surfaces non-404 read failures instead of silently skipping', async () => {
