@@ -167,6 +167,26 @@ describe('commit job Retry-After handling', () => {
     expect(delays).toEqual([30_000]);
   });
 
+  test('waits for the longer Retry-After when primary exhaustion is also present', async () => {
+    const { delays, wrapper } = createWrapper();
+    let calls = 0;
+    const request: Request = () => {
+      calls += 1;
+      return calls === 1
+        ? Promise.reject(
+            httpError(429, {
+              'retry-after': '300',
+              'x-ratelimit-remaining': '0',
+              'x-ratelimit-reset': String(Math.ceil(Date.now() / 1000) + 60),
+            }),
+          )
+        : Promise.resolve('ok');
+    };
+    expect(await wrapper(request, options)).toBe('ok');
+    expect(calls).toBe(2);
+    expect(delays).toEqual([300_000]);
+  });
+
   test('does not treat 429 without a valid Retry-After, or 403 permission errors, as limits', async () => {
     const { delays, wrapper } = createWrapper();
     for (const failure of [

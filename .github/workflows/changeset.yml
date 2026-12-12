@@ -666,11 +666,12 @@ jobs:
                 if (!primaryExhausted && !secondaryLimited) throw error;
 
                 const resetAtMs = Number(headers['x-ratelimit-reset']) * 1000;
-                const waitMs = primaryExhausted
-                  ? resetAtMs - Date.now() + 1000
-                  : validRetryAfter
-                    ? retryAfterMs
-                    : 60000;
+                // Honor every applicable requirement: the longer of the primary reset and Retry-After.
+                const waitMs = Math.max(
+                  primaryExhausted ? resetAtMs - Date.now() + 1000 : 0,
+                  validRetryAfter ? retryAfterMs : 0,
+                  primaryExhausted || validRetryAfter ? 0 : 60000,
+                );
                 if (
                   !Number.isFinite(waitMs) ||
                   waitMs > rateLimitWaitBudgetMs - rateLimitWaitedMs
