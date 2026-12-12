@@ -127,6 +127,80 @@ jobs:
               }
             }
 
+            // rate-limit-handler:start
+            const rateLimitWaitBudgetMs = 15 * 60 * 1000;
+            let rateLimitWaitedMs = 0;
+            const rateLimitFailures = new WeakSet();
+            const isRateLimited = (error) => {
+              const headers = error.response?.headers ?? {};
+              const apiMessage = String(error.response?.data?.message ?? '');
+              const limited = error.status === 403 || error.status === 429;
+              const primaryExhausted = limited && String(headers['x-ratelimit-remaining']) === '0';
+              const retryAfterMs = Number(headers['retry-after']) * 1000;
+              const validRetryAfter = Number.isFinite(retryAfterMs) && retryAfterMs > 0;
+              return {
+                headers,
+                primaryExhausted,
+                retryAfterMs,
+                validRetryAfter,
+                limited:
+                  primaryExhausted ||
+                  (limited &&
+                    (/secondary rate limit/iu.test(apiMessage) ||
+                      (error.status === 429 && validRetryAfter))),
+              };
+            };
+            github.hook.wrap('request', async (request, options) => {
+              try {
+                return await request(options);
+              } catch (error) {
+                const { headers, limited, primaryExhausted, retryAfterMs, validRetryAfter } =
+                  isRateLimited(error);
+                if (!limited) throw error;
+
+                const resetAtMs = Number(headers['x-ratelimit-reset']) * 1000;
+                // Honor every applicable requirement: the longer of the primary reset and Retry-After.
+                const waitMs = Math.max(
+                  primaryExhausted ? resetAtMs - Date.now() + 1000 : 0,
+                  validRetryAfter ? retryAfterMs : 0,
+                  primaryExhausted || validRetryAfter ? 0 : 60000,
+                );
+                if (
+                  !Number.isFinite(waitMs) ||
+                  waitMs > rateLimitWaitBudgetMs - rateLimitWaitedMs
+                ) {
+                  const rateLimitFailure = new Error(
+                    'GitHub API rate limit is exhausted' +
+                      (Number.isFinite(resetAtMs)
+                        ? ' until ' + new Date(resetAtMs).toISOString()
+                        : '') +
+                      '; not waiting beyond the bounded rate-limit budget. Re-run this job after the reset.',
+                    { cause: error },
+                  );
+                  rateLimitFailures.add(rateLimitFailure);
+                  throw rateLimitFailure;
+                }
+                core.warning(
+                  'GitHub API rate limit reached; waiting ' +
+                    Math.ceil(Math.max(waitMs, 0) / 1000) +
+                    's before one retry of ' +
+                    options.method +
+                    ' ' +
+                    options.url +
+                    '.',
+                );
+                rateLimitWaitedMs += Math.max(waitMs, 0);
+                await new Promise((resolve) => setTimeout(resolve, Math.max(waitMs, 0)));
+                try {
+                  return await request(options);
+                } catch (retryError) {
+                  if (isRateLimited(retryError).limited) rateLimitFailures.add(retryError);
+                  throw retryError;
+                }
+              }
+            });
+            // rate-limit-handler:end
+
             const installationRepositories = await github.paginate(
               github.rest.apps.listReposAccessibleToInstallation,
               { per_page: 100 },
@@ -161,6 +235,7 @@ jobs:
             for (const repository of candidateRepositories) {
               const [owner, repo] = repository.split('/');
               let managedWorkflow = '';
+              // managed-workflow-lookup:start
               try {
                 const { data } = await github.rest.repos.getContent({
                   owner,
@@ -180,10 +255,12 @@ jobs:
                   continue;
                 }
               } catch (error) {
+                if (rateLimitFailures.has(error)) throw error;
                 core.warning('Skipping ' + repository + ': ' + error.message);
                 waitingRepositories.push(repository);
                 continue;
               }
+              // managed-workflow-lookup:end
 
               // consumer-filter:start
               // Renovate cannot update a package that a repository does not declare, so a

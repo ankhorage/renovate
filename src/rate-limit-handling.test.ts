@@ -7,6 +7,10 @@ const changesetWorkflow = readFileSync(
   new URL('../.github/workflows/changeset.yml', import.meta.url),
   'utf8',
 );
+const rolloutWorkflow = readFileSync(
+  new URL('../.github/workflows/rollout-package-release.yml', import.meta.url),
+  'utf8',
+);
 const extractBlock = (source: string, name: string): string => {
   const start = `// ${name}:start`;
   const end = `// ${name}:end`;
@@ -23,7 +27,7 @@ interface RequestOptions {
 type Request = (options: RequestOptions) => Promise<string>;
 type Wrapper = (request: Request, options: RequestOptions) => Promise<string>;
 
-const createWrapper = () => {
+const createWrapper = (workflow = changesetWorkflow) => {
   const delays: number[] = [];
   const handlers: Wrapper[] = [];
   const sandbox = {
@@ -33,6 +37,7 @@ const createWrapper = () => {
     Number,
     Promise,
     String,
+    WeakSet,
     core: { warning: () => undefined },
     github: { hook: { wrap: (_name: string, handler: Wrapper) => handlers.push(handler) } },
     setTimeout: (callback: () => void, delay: number) => {
@@ -40,7 +45,7 @@ const createWrapper = () => {
       callback();
     },
   };
-  runInNewContext(extractBlock(changesetWorkflow, 'rate-limit-handler'), sandbox);
+  runInNewContext(extractBlock(workflow, 'rate-limit-handler'), sandbox);
   const [wrapper] = handlers;
   if (!wrapper) throw new Error('The rate-limit handler did not register.');
   return { delays, wrapper };
@@ -70,11 +75,17 @@ const rejection = async (promise: Promise<unknown>): Promise<unknown> => {
 const options: RequestOptions = { method: 'GET', url: '/repos/ankhorage/zora/pulls/1' };
 
 describe('commit job rate-limit handling', () => {
-  test('is registered only in the commit job', () => {
+  test('is registered in the commit job and before installation repository discovery', () => {
     const [, afterPrepare = ''] = changesetWorkflow.split('\n  commit:');
     const [commitJob = '', mergeJob = ''] = afterPrepare.split('\n  merge:');
     expect(commitJob).toContain("github.hook.wrap('request'");
     expect(mergeJob).not.toContain("github.hook.wrap('request'");
+    const rateLimitHandler = rolloutWorkflow.indexOf('// rate-limit-handler:start');
+    const installationDiscovery = rolloutWorkflow.indexOf(
+      'github.rest.apps.listReposAccessibleToInstallation',
+    );
+    expect(rateLimitHandler).toBeGreaterThan(-1);
+    expect(rateLimitHandler).toBeLessThan(installationDiscovery);
   });
 
   test('passes successful and unrelated failures through without waiting', async () => {
@@ -111,6 +122,53 @@ describe('commit job rate-limit handling', () => {
     };
     expect(await rejection(wrapper(request, options))).toBe(failure);
     expect(calls).toBe(2);
+  });
+});
+
+describe('consumer discovery rate-limit handling', () => {
+  test('retries a limited installation discovery request exactly once within the shared budget', async () => {
+    const { delays, wrapper } = createWrapper(rolloutWorkflow);
+    let calls = 0;
+    const request: Request = () => {
+      calls += 1;
+      return calls === 1 ? Promise.reject(exhausted(60)) : Promise.resolve('repositories');
+    };
+    const installationOptions: RequestOptions = {
+      method: 'GET',
+      url: '/installation/repositories',
+    };
+    expect(await wrapper(request, installationOptions)).toBe('repositories');
+    expect(calls).toBe(2);
+    expect(delays).toHaveLength(1);
+  });
+
+  test('retries a limited manifest discovery request exactly once within the shared budget', async () => {
+    const { delays, wrapper } = createWrapper(rolloutWorkflow);
+    let calls = 0;
+    const request: Request = () => {
+      calls += 1;
+      return calls === 1 ? Promise.reject(exhausted(60)) : Promise.resolve('manifest');
+    };
+    const manifestOptions: RequestOptions = {
+      method: 'GET',
+      url: '/repos/ankhorage/zora/contents/package.json',
+    };
+    expect(await wrapper(request, manifestOptions)).toBe('manifest');
+    expect(calls).toBe(2);
+    expect(delays).toHaveLength(1);
+    expect(delays[0]).toBeGreaterThan(55_000);
+    expect(delays[0]).toBeLessThanOrEqual(62_000);
+  });
+
+  test('propagates a non-rate-limit tree discovery failure without waiting', async () => {
+    const { delays, wrapper } = createWrapper(rolloutWorkflow);
+    const failure = httpError(500, {}, 'Internal Server Error');
+    const treeOptions: RequestOptions = {
+      method: 'GET',
+      url: '/repos/ankhorage/zora/git/trees/HEAD',
+    };
+    expect(await rejection(wrapper(() => Promise.reject(failure), treeOptions))).toBe(failure);
+    expect(delays).toEqual([]);
   });
 });
 

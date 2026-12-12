@@ -88,6 +88,31 @@ const runConsumerFilter = (repository: FilterRepository): Promise<boolean> => {
   return runInNewContext(code, sandbox) as Promise<boolean>;
 };
 
+const runManagedWorkflowLookup = (error: Error, rateLimited: boolean): Promise<unknown> => {
+  const rateLimitFailures = new WeakSet<Error>();
+  if (rateLimited) rateLimitFailures.add(error);
+  const sandbox = {
+    Buffer,
+    Error,
+    Promise,
+    core: { warning: () => undefined },
+    github: { rest: { repos: { getContent: () => Promise.reject(error) } } },
+    owner: 'ankhorage',
+    rateLimitFailures,
+    repo: 'zora',
+    repository: 'ankhorage/zora',
+    waitingRepositories: [] as string[],
+  };
+  const code = `(async () => {
+    for (const _ of [0]) {
+      let managedWorkflow = '';
+      ${extractBlock(rolloutWorkflow, 'managed-workflow-lookup')}
+    }
+    return waitingRepositories;
+  })()`;
+  return runInNewContext(code, sandbox) as Promise<unknown>;
+};
+
 describe('package rollout consumer filter', () => {
   const devtools = '@ankhorage/devtools';
   const react = { dependencies: { react: '^19.0.0' } };
@@ -117,6 +142,24 @@ describe('package rollout consumer filter', () => {
       await runConsumerFilter({ manifest: { dependencies: { [`${devtools}-extra`]: '^1.0.0' } } }),
     ).toBe(false);
     expect(await runConsumerFilter({ readStatus: 404 })).toBe(false);
+  });
+});
+
+describe('managed workflow availability', () => {
+  test('fails instead of converting exhausted rate-limit retries into waiting consumers', async () => {
+    const rateLimitFailure = new Error('GitHub API rate limit is exhausted');
+    expect(await rejection(runManagedWorkflowLookup(rateLimitFailure, true))).toBe(
+      rateLimitFailure,
+    );
+  });
+
+  test('keeps unavailable workflows and ordinary permission failures as waiting consumers', async () => {
+    for (const failure of [
+      Object.assign(new Error('Not Found'), { status: 404 }),
+      Object.assign(new Error('Resource not accessible by integration'), { status: 403 }),
+    ]) {
+      expect(await runManagedWorkflowLookup(failure, false)).toEqual(['ankhorage/zora']);
+    }
   });
 });
 
