@@ -416,7 +416,7 @@ jobs:
           script: |
             const fs = require('node:fs');
             // Renovate's force option replaces packageRules wholesale, so the canonical rules
-            // (grouping, ownership, safety exceptions) are carried into the forced list first.
+            // (grouping, ownership, safety exceptions) are carried into the forced list.
             const readRules = (file) => JSON.parse(fs.readFileSync(file, 'utf8')).packageRules;
             const canonicalRules = [
               ...readRules('default.json'),
@@ -424,23 +424,21 @@ jobs:
                 ? readRules('devtools-owner.json')
                 : []),
             ];
+            // The exact-release rule leads so every later canonical restriction (disabled
+            // packages, version limits, repository ownership) still overrides it instead of
+            // being bypassed. Everything but the released package is switched off last, for
+            // every datasource, so the canonical workflow-pin rules cannot widen the rollout.
             const forced = {
               pruneStaleBranches: false,
               packageRules: [
-                ...canonicalRules,
-                { matchDatasources: ['npm'], matchPackageNames: ['*'], enabled: false },
                 {
                   matchDatasources: ['npm'],
                   matchPackageNames: [process.env.ROLLOUT_PACKAGE_NAME],
-                  enabled: true,
-                  labels: ['dependencies', 'renovate:automerge'],
-                  rangeStrategy: 'bump',
-                  automerge: true,
-                  automergeType: 'pr',
-                  platformAutomerge: true,
                   allowedVersions: process.env.ROLLOUT_VERSION,
                   recreateWhen: 'always',
                 },
+                ...canonicalRules,
+                { matchPackageNames: ['*', '!' + process.env.ROLLOUT_PACKAGE_NAME], enabled: false },
               ],
             };
             core.setOutput('config', JSON.stringify(forced));
@@ -459,16 +457,4 @@ jobs:
           ROLLOUT_VERSION: ${{ needs.validate.outputs.version }}
         run: |
           echo "Rolling out exactly $ROLLOUT_PACKAGE_NAME@$ROLLOUT_VERSION to $RENOVATE_REPOSITORIES"
-          bun x renovate
-
-      - name: Prune superseded Renovate branches with the canonical policy
-        env:
-          RENOVATE_AUTODISCOVER: 'false'
-          RENOVATE_ONBOARDING: 'false'
-          RENOVATE_PLATFORM: github
-          RENOVATE_REPOSITORIES: ${{ matrix.repository }}
-          RENOVATE_REQUIRE_CONFIG: required
-          RENOVATE_TOKEN: ${{ steps.rollout-app-token.outputs.token }}
-        run: |
-          echo "Pruning Renovate branches superseded by the canonical grouping in $RENOVATE_REPOSITORIES"
           bun x renovate

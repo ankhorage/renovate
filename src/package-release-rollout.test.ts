@@ -126,27 +126,19 @@ describe('package release rollout rule composition', () => {
     const canonicalRules = readCanonicalRules('default.json');
 
     expect(forcedConfig.pruneStaleBranches).toBe(false);
-    expect(forcedConfig.packageRules.slice(0, canonicalRules.length)).toEqual(canonicalRules);
-    expect(forcedConfig.packageRules.slice(canonicalRules.length)).toEqual([
-      {
-        matchDatasources: ['npm'],
-        matchPackageNames: ['*'],
-        enabled: false,
-      },
-      {
-        matchDatasources: ['npm'],
-        matchPackageNames: ['@ankhorage/devtools'],
-        enabled: true,
-        labels: ['dependencies', 'renovate:automerge'],
-        rangeStrategy: 'bump',
-        automerge: true,
-        automergeType: 'pr',
-        platformAutomerge: true,
-        allowedVersions: '2.18.0',
-        recreateWhen: 'always',
-      },
-    ]);
-    expect(forcedConfig.packageRules.at(-1)).not.toHaveProperty('groupName');
+    expect(forcedConfig.packageRules.slice(1, -1)).toEqual(canonicalRules);
+    expect(forcedConfig.packageRules[0]).toEqual({
+      matchDatasources: ['npm'],
+      matchPackageNames: ['@ankhorage/devtools'],
+      allowedVersions: '2.18.0',
+      recreateWhen: 'always',
+    });
+    expect(forcedConfig.packageRules.at(-1)).toEqual({
+      matchPackageNames: ['*', '!@ankhorage/devtools'],
+      enabled: false,
+    });
+    expect(forcedConfig.packageRules[0]).not.toHaveProperty('groupName');
+    expect(forcedConfig.packageRules[0]).not.toHaveProperty('enabled');
     expect(JSON.stringify(canonicalRules)).toContain('ankhorage-cli-and-devtools-toolchain');
     expect(workflow).toContain('RENOVATE_FORCE: ${{ steps.release-rules.outputs.config }}');
     expect(workflow).toContain("RENOVATE_PR_HOURLY_LIMIT: '0'");
@@ -169,19 +161,16 @@ describe('package release rollout owner rules and pruning', () => {
     expect(JSON.stringify(consumerConfig.packageRules)).not.toContain('Devtools-owned toolchain');
   });
 
-  test('prunes branches superseded by the canonical grouping after the forced run', () => {
-    const forcedRun = workflow.indexOf('- name: Run Renovate immediately for the released package');
-    const pruneRun = workflow.indexOf(
-      '- name: Prune superseded Renovate branches with the canonical policy',
-    );
-    const pruneStep = workflow.slice(pruneRun);
+  test('leaves stale-branch pruning to the canonical reconcile and runs Renovate once', () => {
+    const forcedConfig = readReleaseForceConfig('@ankhorage/apm', '0.8.9', 'ankhorage/zora');
 
-    expect(forcedRun).toBeGreaterThan(-1);
-    expect(pruneRun).toBeGreaterThan(forcedRun);
-    expect(pruneStep).toContain('RENOVATE_TOKEN: ${{ steps.rollout-app-token.outputs.token }}');
-    expect(pruneStep).toContain('bun x renovate');
-    expect(pruneStep).not.toContain('RENOVATE_FORCE');
-    expect(pruneStep).not.toContain('pruneStaleBranches');
+    expect(forcedConfig.pruneStaleBranches).toBe(false);
+    const forcedStep = workflow.indexOf(
+      '- name: Run Renovate immediately for the released package',
+    );
+    expect(workflow.slice(forcedStep).match(/bun x renovate/g)).toHaveLength(1);
+    expect(workflow).not.toContain('Prune superseded Renovate branches');
+    expect(workflow).not.toContain('deleteRef');
   });
 });
 
