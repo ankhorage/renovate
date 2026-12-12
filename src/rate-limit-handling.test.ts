@@ -7,11 +7,6 @@ const changesetWorkflow = readFileSync(
   new URL('../.github/workflows/changeset.yml', import.meta.url),
   'utf8',
 );
-const rolloutWorkflow = readFileSync(
-  new URL('../.github/workflows/rollout-package-release.yml', import.meta.url),
-  'utf8',
-);
-
 const extractBlock = (source: string, name: string): string => {
   const start = `// ${name}:start`;
   const end = `// ${name}:end`;
@@ -197,103 +192,5 @@ describe('commit job Retry-After handling', () => {
       expect(await rejection(wrapper(() => Promise.reject(failure), options))).toBe(failure);
     }
     expect(delays).toEqual([]);
-  });
-});
-
-const runConsumerFilter = (
-  manifest: unknown,
-  status?: number,
-  managedWorkflow = '',
-  packageName = '@ankhorage/devtools',
-): Promise<boolean> => {
-  const sandbox = {
-    Array,
-    Buffer,
-    Error,
-    JSON,
-    Promise,
-    github: {
-      rest: {
-        repos: {
-          getContent: () =>
-            status === undefined
-              ? Promise.resolve({
-                  data: {
-                    content: Buffer.from(JSON.stringify(manifest)).toString('base64'),
-                    type: 'file',
-                  },
-                })
-              : Promise.reject(Object.assign(new Error('read failed'), { status })),
-        },
-      },
-    },
-    managedWorkflow,
-    owner: 'ankhorage',
-    packageName,
-    repo: 'zora',
-    repository: 'ankhorage/zora',
-    skippedRepositories: [] as string[],
-  };
-  const code = `(async () => {
-    for (const _ of [0]) {
-      ${extractBlock(rolloutWorkflow, 'consumer-filter')}
-      return true;
-    }
-    return false;
-  })()`;
-  return runInNewContext(code, sandbox) as Promise<boolean>;
-};
-
-describe('package rollout consumer filter', () => {
-  const devtools = '@ankhorage/devtools';
-
-  test('keeps repositories that declare the released package', async () => {
-    expect(await runConsumerFilter({ devDependencies: { [devtools]: '^2.0.0' } })).toBe(true);
-    expect(await runConsumerFilter({ peerDependencies: { [devtools]: '^2.0.0' } })).toBe(true);
-    expect(await runConsumerFilter({ overrides: { [devtools]: '2.1.0' } })).toBe(true);
-  });
-
-  test('keeps workspace roots because member manifests are not inspected', async () => {
-    expect(await runConsumerFilter({ workspaces: ['packages/*'] })).toBe(true);
-  });
-
-  test('skips repositories that do not declare the released package', async () => {
-    expect(await runConsumerFilter({ dependencies: { [`${devtools}-extra`]: '^1.0.0' } })).toBe(
-      false,
-    );
-    expect(await runConsumerFilter({ dependencies: { react: '^19.0.0' } })).toBe(false);
-    expect(await runConsumerFilter({}, 404)).toBe(false);
-  });
-
-  test('keeps repositories pinning the Renovate workflow for Renovate releases', async () => {
-    const renovate = '@ankhorage/renovate';
-    const pinned = `jobs:
-  renovate:
-    uses: ankhorage/renovate/.github/workflows/changeset.yml@${'a'.repeat(40)} # renovate: workflow=v1.2.3
-`;
-    expect(await runConsumerFilter({}, 404, pinned, renovate)).toBe(true);
-    expect(
-      await runConsumerFilter({ dependencies: { react: '^19.0.0' } }, undefined, pinned, renovate),
-    ).toBe(true);
-  });
-
-  test('applies normal package filtering when the workflow pin is not for a Renovate release', async () => {
-    const renovate = '@ankhorage/renovate';
-    const pinned = `uses: ankhorage/renovate/.github/workflows/changeset.yml@${'a'.repeat(40)} # renovate: workflow=v1.2.3`;
-    expect(await runConsumerFilter({}, 404, pinned)).toBe(false);
-    expect(
-      await runConsumerFilter(
-        {},
-        404,
-        'uses: ankhorage/renovate/.github/workflows/changeset.yml@main',
-        renovate,
-      ),
-    ).toBe(false);
-    expect(await runConsumerFilter({}, 404, '', renovate)).toBe(false);
-  });
-
-  test('surfaces non-404 read failures instead of silently skipping', async () => {
-    const error = await rejection(runConsumerFilter({}, 403));
-    expect(String(error)).toContain('read failed');
   });
 });

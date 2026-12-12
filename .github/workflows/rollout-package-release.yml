@@ -145,6 +145,13 @@ jobs:
               );
             }
 
+            const rootConfig = JSON.parse(fs.readFileSync('default.json', 'utf8'));
+            const ignoredPathSegments = new Set(
+              rootConfig.ignorePaths
+                .map((pattern) => /^\*\*\/([^*/]+)\/\*\*$/u.exec(pattern)?.[1])
+                .filter((segment) => segment !== undefined),
+            );
+
             const candidateRepositories = registry.repositories.filter(
               (repository) => repository !== sourceRepository,
             );
@@ -204,22 +211,40 @@ jobs:
                   if (error.status !== 404) throw error;
                 }
               }
-              const declaresPackage =
+              let declaresPackage =
                 consumesRenovateWorkflow ||
                 (manifest !== null &&
-                  (manifest.workspaces !== undefined ||
-                    [
-                      'dependencies',
-                      'devDependencies',
-                      'optionalDependencies',
-                      'peerDependencies',
-                      'overrides',
-                      'resolutions',
-                    ].some((section) =>
-                      JSON.stringify(manifest[section] ?? {}).includes(
-                        JSON.stringify(packageName) + ':',
-                      ),
-                    )));
+                  [
+                    'dependencies',
+                    'devDependencies',
+                    'optionalDependencies',
+                    'peerDependencies',
+                    'overrides',
+                    'resolutions',
+                  ].some((section) =>
+                    JSON.stringify(manifest[section] ?? {}).includes(
+                      JSON.stringify(packageName) + ':',
+                    ),
+                  ));
+              if (!declaresPackage) {
+                // Renovate also manages nested package manifests outside npm workspaces, so
+                // keep a repository that has any of them. One tree read bounds the cost; a
+                // truncated tree cannot prove absence and is kept.
+                const { data: tree } = await github.rest.git.getTree({
+                  owner,
+                  repo,
+                  tree_sha: 'HEAD',
+                  recursive: 'true',
+                });
+                declaresPackage =
+                  tree.truncated === true ||
+                  tree.tree.some(
+                    (entry) =>
+                      entry.type === 'blob' &&
+                      /^.+\/package\.json$/u.test(entry.path) &&
+                      !entry.path.split('/').some((segment) => ignoredPathSegments.has(segment)),
+                  );
+              }
               if (!declaresPackage) {
                 skippedRepositories.push(repository);
                 continue;
