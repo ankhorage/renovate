@@ -39,4 +39,8 @@ describe('Renovate reconciliation workflow', () => {
     );
     expect(workflow).toContain('cancel-in-progress: true');
   });
+
+  test('mints the Renovate token with read access to Dependabot alerts', () => {
+    expect(workflow).toContain('permission-vulnerability-alerts: read');
+  });
 });
