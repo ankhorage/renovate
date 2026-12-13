@@ -1,5 +1,12 @@
 # @ankhorage/renovate
 
+## 0.3.23
+
+### Patch Changes
+
+- 88978c9: Protect rollout consumer discovery from bounded GitHub API rate limits.
+- 875692d: Grant the Renovate sync token read access to Dependabot alerts.
+
 ## 0.3.22
 
 ### Patch Changes
