@@ -2,27 +2,40 @@
   "name": "@ankhorage/renovate",
   "version": "0.3.23",
   "description": "Ankhorage dependency update policy and automation powered by Renovate.",
-  "type": "module",
+  "keywords": [
+    "ankhorage",
+    "automation",
+    "bun",
+    "dependency-management",
+    "github-actions",
+    "renovate"
+  ],
   "license": "MIT",
-  "sideEffects": false,
   "homepage": "https://github.com/ankhorage/renovate#readme",
-  "bugs": {
-    "url": "https://github.com/ankhorage/renovate/issues"
-  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ankhorage/renovate.git"
   },
-  "keywords": [
-    "ankhorage",
-    "renovate",
-    "dependency-management",
-    "automation",
-    "github-actions",
-    "bun"
-  ],
+  "bugs": {
+    "url": "https://github.com/ankhorage/renovate/issues"
+  },
+  "type": "module",
+  "packageManager": "bun@1.4.5",
+  "publishConfig": {
+    "access": "public"
+  },
+  "sideEffects": false,
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./default.json": "./default.json",
+    "./devtools-owner.json": "./devtools-owner.json",
+    "./package.json": "./package.json"
+  },
   "files": [
     "dist",
     "default.json",
@@ -33,40 +46,29 @@
     "CHANGELOG.md",
     "LICENSE"
   ],
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
-    },
-    "./default.json": "./default.json",
-    "./devtools-owner.json": "./devtools-owner.json",
-    "./package.json": "./package.json"
-  },
-  "publishConfig": {
-    "access": "public"
-  },
   "scripts": {
     "build": "rm -rf dist tsconfig.tsbuildinfo && bun x tsc -p tsconfig.json",
-    "changeset": "ankhorage-changeset",
-    "changeset:status": "ankhorage-changeset status --since=origin/main",
+    "devtools:changeset:create": "ankh devtools changeset create",
+    "devtools:changeset:status": "ankh devtools changeset status",
+    "devtools:changeset:version": "ankh devtools changeset version",
+    "devtools:fallow:check": "ankh devtools fallow check",
+    "devtools:format:apply": "ankh devtools format apply",
+    "devtools:format:check": "ankh devtools format check",
+    "devtools:knip:check": "ankh devtools knip check",
+    "devtools:lint:apply": "ankh devtools lint apply",
+    "devtools:lint:check": "ankh devtools lint check",
     "docs": "paradox",
     "test": "bun test src && RENOVATE_X_IGNORE_RE2=true renovate-config-validator default.json devtools-owner.json",
-    "typecheck": "bun x tsc --noEmit -p tsconfig.json",
-    "version-packages": "ankhorage-changeset version",
-    "lint": "ankhorage-eslint . --max-warnings=0",
-    "lint:fix": "ankhorage-eslint . --fix --max-warnings=0",
-    "format": "ankhorage-prettier --write .",
-    "format:check": "ankhorage-prettier --check .",
-    "knip:check": "ankhorage-knip",
-    "test:standalone": "bun test src/index.test.ts"
+    "test:standalone": "bun test src/index.test.ts",
+    "typecheck": "bun x tsc --noEmit -p tsconfig.json"
   },
   "devDependencies": {
-    "@ankhorage/devtools": "^2.18.8",
+    "@ankhorage/ankh": "^0.13.53",
+    "@ankhorage/devtools": "^3.4.67",
     "@ankhorage/paradox": "^0.7.8",
     "@types/bun": "^1.4.5",
     "@types/node": "^26.6.12",
-    "renovate": "^45.49.6",
+    "renovate": "^45.54.4",
     "typescript": "~6.0.3"
-  },
-  "packageManager": "bun@1.4.5"
+  }
 }
