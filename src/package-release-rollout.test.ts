@@ -1,6 +1,5 @@
-import { readFileSync } from 'node:fs';
-
 import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
 
 const registry = JSON.parse(
   readFileSync(new URL('../release-consumers.json', import.meta.url), 'utf8'),
