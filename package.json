@@ -2,27 +2,40 @@
   "name": "@ankhorage/renovate",
   "version": "0.3.23",
   "description": "Ankhorage dependency update policy and automation powered by Renovate.",
-  "type": "module",
+  "keywords": [
+    "ankhorage",
+    "automation",
+    "bun",
+    "dependency-management",
+    "github-actions",
+    "renovate"
+  ],
   "license": "MIT",
-  "sideEffects": false,
   "homepage": "https://github.com/ankhorage/renovate#readme",
-  "bugs": {
-    "url": "https://github.com/ankhorage/renovate/issues"
-  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ankhorage/renovate.git"
   },
-  "keywords": [
-    "ankhorage",
-    "renovate",
-    "dependency-management",
-    "automation",
-    "github-actions",
-    "bun"
-  ],
+  "bugs": {
+    "url": "https://github.com/ankhorage/renovate/issues"
+  },
+  "type": "module",
+  "packageManager": "bun@1.4.5",
+  "publishConfig": {
+    "access": "public"
+  },
+  "sideEffects": false,
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./default.json": "./default.json",
+    "./devtools-owner.json": "./devtools-owner.json",
+    "./package.json": "./package.json"
+  },
   "files": [
     "dist",
     "default.json",
@@ -33,19 +46,6 @@
     "CHANGELOG.md",
     "LICENSE"
   ],
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
-    },
-    "./default.json": "./default.json",
-    "./devtools-owner.json": "./devtools-owner.json",
-    "./package.json": "./package.json"
-  },
-  "packageManager": "bun@1.4.5",
-  "publishConfig": {
-    "access": "public"
-  },
   "scripts": {
     "build": "rm -rf dist tsconfig.tsbuildinfo && bun x tsc -p tsconfig.json",
     "devtools:changeset:create": "ankh devtools changeset create",
@@ -63,7 +63,7 @@
     "typecheck": "bun x tsc --noEmit -p tsconfig.json"
   },
   "devDependencies": {
-    "@ankhorage/devtools": "^3.4.64",
+    "@ankhorage/devtools": "^3.4.67",
     "@ankhorage/paradox": "^0.7.8",
     "@types/bun": "^1.4.5",
     "@types/node": "^26.6.12",
