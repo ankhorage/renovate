@@ -15,6 +15,7 @@
     "ankhorage/devtools",
     "ankhorage/doctor",
     "ankhorage/expo-runtime",
+    "ankhorage/flow",
     "ankhorage/game",
     "ankhorage/infra",
     "ankhorage/infra-local",
