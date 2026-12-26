@@ -1,7 +1,6 @@
+import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
-
-import { describe, expect, test } from 'bun:test';
 
 const rolloutWorkflow = readFileSync(
   new URL('../.github/workflows/rollout-package-release.yml', import.meta.url),
@@ -27,8 +26,8 @@ const rejection = async (promise: Promise<unknown>): Promise<unknown> => {
 };
 
 interface FilterRepository {
-  manifest?: unknown;
   managedWorkflow?: string;
+  manifest?: unknown;
   packageName?: string;
   readStatus?: number;
   treePaths?: string[];

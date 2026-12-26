@@ -11,10 +11,10 @@ interface Dependency {
 }
 
 interface PackageRule {
+  readonly description: string;
   readonly allowedVersions?: string;
   readonly automerge?: boolean;
   readonly automergeType?: string;
-  readonly description: string;
   readonly enabled?: boolean;
   readonly groupName?: string;
   readonly groupSlug?: string;
@@ -44,22 +44,22 @@ interface CustomManager {
 }
 
 export interface Preset {
-  readonly enabledManagers?: readonly string[];
-  readonly customManagers?: readonly CustomManager[];
   readonly description: readonly string[];
   readonly extends: readonly string[];
+  readonly packageRules: readonly PackageRule[];
+  readonly customManagers?: readonly CustomManager[];
+  readonly enabledManagers?: readonly string[];
   readonly gitIgnoredAuthors?: readonly string[];
   readonly ignorePaths?: readonly string[];
   readonly labels?: readonly string[];
-  readonly packageRules: readonly PackageRule[];
 }
 
 export interface TrustedToolchainFixtureManifest {
+  readonly name: string;
+  readonly packageManager: string;
   readonly dependencies?: Readonly<Record<string, string>>;
   readonly devDependencies?: Readonly<Record<string, string>>;
-  readonly name: string;
   readonly optionalDependencies?: Readonly<Record<string, string>>;
-  readonly packageManager: string;
   readonly peerDependencies?: Readonly<Record<string, string>>;
 }
 
@@ -203,8 +203,8 @@ interface ParsedVersion {
   readonly major: string;
   readonly minor: string;
   readonly patch: string;
-  readonly prerelease?: string;
   readonly value: string;
+  readonly prerelease?: string;
 }
 
 function isCompatibleSelection(declaration: string, selected: string): boolean {
@@ -243,7 +243,7 @@ function isCaretCompatibleSelection(declared: ParsedVersion, selected: ParsedVer
   return compareCoreVersions(selected, declared) === 0;
 }
 
-function parseVersion(value: string): ParsedVersion | null {
+function parseVersion(value: string): null | ParsedVersion {
   const match =
     /^(?<major>0|[1-9]\d*)\.(?<minor>0|[1-9]\d*)\.(?<patch>0|[1-9]\d*)(?:-(?<prerelease>[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$/u.exec(
       value,

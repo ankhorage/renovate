@@ -1,6 +1,5 @@
-import { readFileSync } from 'node:fs';
-
 import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
 
 const protocolManifest = JSON.parse(
   readFileSync(new URL('../sync-protocol.json', import.meta.url), 'utf8'),
