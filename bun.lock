@@ -5,6 +5,7 @@
     "": {
       "name": "@ankhorage/renovate",
       "devDependencies": {
+        "@ankhorage/ankh": "^0.13.53",
         "@ankhorage/devtools": "^3.4.67",
         "@ankhorage/paradox": "^0.7.8",
         "@types/bun": "^1.4.5",
