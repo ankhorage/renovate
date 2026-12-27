@@ -63,7 +63,7 @@
     "typecheck": "bun x tsc --noEmit -p tsconfig.json"
   },
   "devDependencies": {
-    "@ankhorage/ankh": "^0.13.54",
+    "@ankhorage/ankh": "^0.13.55",
     "@ankhorage/devtools": "^3.4.76",
     "@ankhorage/paradox": "^0.7.8",
     "@types/bun": "^1.4.5",
